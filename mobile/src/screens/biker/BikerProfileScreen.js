@@ -6,7 +6,8 @@ import { ErrorMessage, LoadingIndicator, PrimaryButton, ScreenHeader, TextField 
 import { useAuth } from '../../context/AuthContext';
 import { createBikerService } from '../../services/bikerService';
 import { colors, typography } from '../../theme';
-export default function BikerProfileScreen() {
+import ProfileDetails from '../../components/ProfileDetails';
+export default function BikerProfileScreen({navigation}) {
   const auth = useAuth(); const [model,setModel] = useState(''); const [plate,setPlate] = useState(''); const [loading,setLoading] = useState(true); const [busy,setBusy] = useState(false); const [error,setError] = useState(''); const [notice,setNotice] = useState(''); const lock = useRef(false);
   useFocusEffect(useCallback(() => {
     let active = true; setLoading(true);
@@ -18,7 +19,7 @@ export default function BikerProfileScreen() {
     try { await createBikerService().motorcycle(model,plate); setNotice('Motorcycle details saved.'); }
     catch(e) { setError(e.message); } finally { setBusy(false); lock.current = false; }
   }
-  return <Screen><ScreenHeader title="Biker profile" subtitle={auth.profile.full_name} /><Text style={styles.text}>{auth.session.user.email}</Text><Text style={styles.text}>{auth.profile.mobile}</Text>
+  return <Screen><ScreenHeader title="Biker profile" subtitle="Manage your profile and motorcycle." /><ProfileDetails navigation={navigation} />
     {loading ? <LoadingIndicator label="Loading your motorcycle…" /> : null}<ErrorMessage message={error} />
     <TextField label="Motorcycle model" value={model} onChangeText={setModel} editable={!busy && !loading} maxLength={80} />
     <TextField label="Plate number" value={plate} onChangeText={setPlate} editable={!busy && !loading} autoCapitalize="characters" maxLength={40} />

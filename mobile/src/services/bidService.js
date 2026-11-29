@@ -14,7 +14,7 @@ export function createBidService(client=getSupabase()) {
       if(error) throw errorMessage(error); return data || [];
     },
     async ride(rideId,userId) {
-      const {data,error}=await client.from('rides').select('id,status,pickup_label,destination_label,expected_fare').eq('id',rideId).eq('customer_id',userId).maybeSingle();
+      const {data,error}=await client.from('rides').select('id,status,pickup_label,destination_label,expected_fare,agreed_fare').eq('id',rideId).eq('customer_id',userId).maybeSingle();
       if(error || !data) throw errorMessage(error || {code:'42501'}); return data;
     },
   };

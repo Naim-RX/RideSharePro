@@ -4,6 +4,7 @@ import { getSupabase } from './services/supabase';
 import { makeAuthClient } from './test/authClient';
 
 jest.mock('./services/supabase', () => ({ getSupabase: jest.fn() }));
+jest.mock('./services/assignmentService',()=>({createAssignmentService:()=>({active:async()=>null})}));
 jest.mock('./services/bikerService', () => ({ createBikerService: () => ({ status: async () => ({ is_online:false }), list: async () => [] }), subscribeBiker: () => () => {} }));
 
 test('restores signed-out state and navigates between login and registration', async () => {

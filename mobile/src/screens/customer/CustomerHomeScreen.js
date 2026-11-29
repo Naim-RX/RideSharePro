@@ -8,6 +8,7 @@ import { EmptyState, ErrorMessage, LoadingIndicator, PrimaryButton, RideCard, Sc
 import LocationField from '../../components/LocationField';
 import { useAuth } from '../../context/AuthContext';
 import { createRideService, rideCardData } from '../../services/rideService';
+import {subscribeBids} from '../../services/bidService';
 import { colors, spacing, typography } from '../../theme';
 
 export default function CustomerHomeScreen({ navigation }) {
@@ -30,6 +31,8 @@ export default function CustomerHomeScreen({ navigation }) {
     finally { if (generation.current === current) setLoading(false); }
   }, [userId]);
   useFocusEffect(useCallback(() => { load(); return () => { generation.current++; }; }, [load]));
+  const activeId=active[0]?.id;
+  useFocusEffect(useCallback(()=>{if(!activeId)return undefined;return subscribeBids(userId,activeId,load,()=>{});},[userId,activeId,load]));
   function next() {
     if (!pickup || !destination || pickup.placeId === destination.placeId || (pickup.latitude === destination.latitude && pickup.longitude === destination.longitude)) {
       setValidation('Select different pickup and destination locations from the suggestions.'); return;
@@ -49,7 +52,7 @@ export default function CustomerHomeScreen({ navigation }) {
     <ErrorMessage message={error} onRetry={load} />
     {pending ? <View style={styles.group}><Text style={styles.text}>A previous ride request still needs confirmation. Resume it before booking another ride.</Text><SecondaryButton title="Resume posting" onPress={() => navigation.navigate('CustomerPostRide', { pending })} /></View> : null}
     <Text accessibilityRole="header" style={styles.heading}>Active ride</Text>
-    {active.map(ride => <RideCard key={ride.id} ride={rideCardData(ride)} actionLabel="View bids" onPress={()=>navigation.navigate('CustomerBids',{rideId:ride.id})} />)}
+    {active.map(ride => <RideCard key={ride.id} ride={rideCardData(ride)} actionLabel={ride.status==='open'?'View bids':'View assignment'} onPress={()=>navigation.navigate(ride.status==='open'?'CustomerBids':'Assignment',{rideId:ride.id})} />)}
     {!loading && !error && !active.length ? <EmptyState title="No active ride" message="Choose pickup and destination to book your next ride." /> : null}
     <Text accessibilityRole="header" style={styles.heading}>Recent rides</Text>
     {recent.map(ride => <RideCard key={ride.id} ride={rideCardData(ride)} />)}

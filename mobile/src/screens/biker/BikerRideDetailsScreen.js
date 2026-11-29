@@ -12,6 +12,7 @@ import { requestMap } from '../../services/mapsService';
 import { validateFare } from '../../services/rideService';
 import { decodePolyline } from '../../utils/polyline';
 import { colors, typography } from '../../theme';
+import {createAssignmentService} from '../../services/assignmentService';
 
 export default function BikerRideDetailsScreen({ route, navigation }) {
   const { session } = useAuth(); const rideId = route.params?.rideId;
@@ -22,9 +23,15 @@ export default function BikerRideDetailsScreen({ route, navigation }) {
   const load = useCallback(async () => {
     const current = ++version.current; setLoading(true); setError('');
     try { const result = await createBikerService().detail(rideId); if (alive.current && current === version.current) { setRide(result); } }
-    catch (e) { if (alive.current && current === version.current) { setRide(null); setEstimate(null); mapAbort.current?.abort(); setMapBusy(false); setError(e.message); } }
+    catch (e) {
+      try {
+        const assignment=await createAssignmentService().active();
+        if(assignment?.id===rideId && alive.current && current===version.current){navigation.replace('Assignment',{rideId});return;}
+      } catch { /* Preserve the original safe availability error. */ }
+      if (alive.current && current === version.current) { setRide(null); setEstimate(null); mapAbort.current?.abort(); setMapBusy(false); setError(e.message); }
+    }
     finally { if (alive.current && current === version.current) setLoading(false); }
-  }, [rideId]);
+  }, [rideId,navigation]);
   useFocusEffect(useCallback(() => {
     alive.current = true; load();
     const stop = subscribeBiker(session.user.id, load, connected => { if (!connected) { version.current++; setRide(null); setEstimate(null); mapAbort.current?.abort(); setMapBusy(false); setLoading(false); setError('Live availability disconnected. Refresh before bidding.'); } });

@@ -15,13 +15,16 @@ import BikerNavigator from './BikerNavigator';
 import BikerRideDetailsScreen from '../screens/biker/BikerRideDetailsScreen';
 import CustomerBidsScreen from '../screens/customer/CustomerBidsScreen';
 import BikerBidsScreen from '../screens/biker/BikerBidsScreen';
+import AssignmentScreen from '../screens/account/AssignmentScreen';
+import EditProfileScreen from '../screens/account/EditProfileScreen';
+import ComplaintsScreen from '../screens/account/ComplaintsScreen';
 import { colors } from '../theme';
 
 const Stack = createNativeStackNavigator();
 const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, primary: colors.primary, background: colors.background, card: colors.surface, text: colors.text, border: colors.border } };
 function CustomerAccount() { return <CustomerNavigator />; }
 function BikerAccount() { return <BikerNavigator />; }
-function AdminAccount() { return <AccountScreen role="admin" />; }
+function AdminAccount({navigation}) { return <AccountScreen role="admin" navigation={navigation} />; }
 
 export default function RootNavigator() {
   const auth = useAuth();
@@ -43,6 +46,9 @@ export default function RootNavigator() {
     <NavigationContainer theme={theme}>
       <Stack.Navigator screenOptions={{ headerShown: false, animation: 'none' }}>
         <Stack.Screen name={`${auth.profile.role}Account`} component={Home} />
+        <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+        {['customer','biker'].includes(auth.profile.role)?<Stack.Screen name="Complaints" component={ComplaintsScreen} />:null}
+        {['customer','biker'].includes(auth.profile.role)?<Stack.Screen name="Assignment" component={AssignmentScreen} />:null}
         {auth.profile.role === 'customer' ? <>
           <Stack.Screen name="CustomerRoutePreview" component={CustomerRoutePreviewScreen} />
           <Stack.Screen name="CustomerPostRide" component={CustomerPostRideScreen} />

@@ -8,10 +8,12 @@ export default function RideCard({ ride, onPress, actionLabel = 'View ride', dis
   return (
     <View style={styles.card}>
       <StatusBadge status={ride.status || 'open'} />
+      {ride.dateLabel?<Text style={styles.meta}>{ride.dateLabel}</Text>:null}
       <View style={styles.location}><Text style={styles.label}>Pickup</Text><Text style={styles.body}>{ride.pickupLabel}</Text></View>
       <View style={styles.location}><Text style={styles.label}>Destination</Text><Text style={styles.body}>{ride.destinationLabel}</Text></View>
       {ride.distanceLabel || ride.durationLabel ? <Text style={styles.meta}>{[ride.distanceLabel, ride.durationLabel].filter(Boolean).join(' · ')}</Text> : null}
       {ride.fareLabel ? <Text style={styles.fare}>{ride.fareLabel}</Text> : null}
+      {ride.ratingLabel?<Text style={styles.meta}>{ride.ratingLabel}</Text>:null}
       {onPress ? <SecondaryButton title={actionLabel} onPress={onPress} disabled={disabled} /> : null}
     </View>
   );

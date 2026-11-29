@@ -1,0 +1,7 @@
+import {fireEvent,render,screen} from '@testing-library/react-native';
+import EditProfileScreen from './EditProfileScreen';
+import {createAccountService} from '../../services/accountService';
+jest.mock('../../context/AuthContext',()=>({useAuth:()=>({session:{user:{id:'uid',email:'test@example.invalid'}}})}));
+jest.mock('@react-navigation/native',()=>({useFocusEffect:fn=>require('react').useEffect(fn,[fn])}));
+jest.mock('../../services/accountService',()=>({...jest.requireActual('../../services/accountService'),createAccountService:jest.fn()}));
+test('profile edit validates and saves approved fields with success feedback',async()=>{const record={full_name:'Old Name',mobile:'01700000001',gender:'undisclosed'};const update=jest.fn().mockResolvedValue({...record,full_name:'New Name'});createAccountService.mockReturnValue({profile:async()=>record,update});await render(<EditProfileScreen navigation={{goBack:jest.fn()}} />);await screen.findByDisplayValue('Old Name');await fireEvent.changeText(screen.getByLabelText('Full name'),'');await fireEvent.press(screen.getByRole('button',{name:'Save changes'}));expect(update).not.toHaveBeenCalled();expect(screen.getByText('Enter a full name with 2–100 characters.')).toBeVisible();await fireEvent.changeText(screen.getByLabelText('Full name'),'New Name');await fireEvent.press(screen.getByRole('button',{name:'Save changes'}));expect(update).toHaveBeenCalledWith({fullName:'New Name',mobile:'01700000001'},'undisclosed');expect(await screen.findByText('Profile saved.')).toBeVisible();});

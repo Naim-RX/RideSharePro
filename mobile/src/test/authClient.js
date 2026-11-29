@@ -12,7 +12,8 @@ export function makeAuthClient({ role = 'customer', status = 'active', session: 
     in: jest.fn().mockReturnThis(),
     order: jest.fn().mockReturnThis(),
     range: jest.fn(async () => ({ data: [], error: null })),
-    maybeSingle: jest.fn(async () => ({ data: table === 'profiles' ? profile : table === 'rides' ? null : { id: user.id }, error: null })),
+      maybeSingle: jest.fn(async () => ({ data: table === 'profiles' ? profile : table === 'rides' ? null : { id: user.id }, error: null })),
+      single: jest.fn(async () => ({data:table==='profiles'?profile:{id:user.id},error:null})),
   });
   const client = {
     user, profile, buildSession,

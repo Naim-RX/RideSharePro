@@ -1,0 +1,5 @@
+import {createHistoryService,historyCard} from './historyService';
+test('history uses agreed fare and shows date and saved score',()=>{expect(historyCard({status:'completed',created_at:'2026-11-29T00:00:00Z',expected_fare:180,agreed_fare:150,rating_score:4})).toMatchObject({fareLabel:'BDT 150.00',ratingLabel:'Rated 4/5'});});
+test('history sends both cursor fields',async()=>{const rpc=jest.fn().mockResolvedValue({data:[]});await createHistoryService({rpc}).list({created_at:'date',id:'id'});expect(rpc).toHaveBeenCalledWith('list_ride_history',{p_before:'date',p_before_id:'id'});});
+test.each([0,6,1.5,null])('rejects invalid score %s locally',async(score)=>{const rpc=jest.fn();await expect(createHistoryService({rpc}).rate('ride',score,'')).rejects.toThrow('Choose 1 to 5');expect(rpc).not.toHaveBeenCalled();});
+test('duplicate rating returns a refresh message',async()=>{await expect(createHistoryService({rpc:async()=>({error:{code:'23505'}})}).rate('ride',5,'')).rejects.toThrow('already been rated');});

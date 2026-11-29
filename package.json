@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "workspaces": [
-    "mobile"
+    "mobile",
+    "admin"
   ],
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
@@ -12,14 +13,23 @@
     "start": "npm run start --workspace=@rideshare/mobile",
     "android": "npm run android --workspace=@rideshare/mobile",
     "lint": "npm run lint --workspaces --if-present",
-    "test": "npm run test:mobile && npm run db:test && npm run maps:test",
-    "test:mobile": "npm run test --workspaces --if-present",
+    "test": "npm run test:mobile && npm run test:admin && npm run db:test && npm run maps:test",
+    "test:mobile": "npm run test --workspace=@rideshare/mobile",
+    "test:admin": "npm run test --workspace=@rideshare/admin",
+    "admin:dev": "npm run dev --workspace=@rideshare/admin --",
+    "admin:build": "npm run build --workspace=@rideshare/admin",
     "db:test": "node --test scripts/database/database.test.mjs",
     "maps:test": "node --test scripts/maps/*.test.mjs",
     "maps:test:live": "node scripts/maps/live.mjs",
     "rides:test:live": "node scripts/test-customer-posting.mjs",
     "biker:test:live": "node scripts/test-biker-live.mjs",
     "bids:test:live": "node scripts/test-bidding-live.mjs",
+    "assignment:test:live": "node scripts/test-assignment-live.mjs",
+    "lifecycle:test:live": "node scripts/test-lifecycle-live.mjs",
+    "history:test:live": "node scripts/test-history-ratings-live.mjs",
+    "accounts:test:live": "node scripts/test-accounts-live.mjs",
+    "admin:test:live": "node scripts/test-admin-live.mjs",
+    "admin:test:browser:live": "node scripts/test-admin-browser-live.mjs",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset:dev": "supabase db reset --sql-paths ./seed.sql",
@@ -31,7 +41,7 @@
     "auth:test:live": "node scripts/test-auth-live.mjs verify",
     "export:android": "npm run export:android --workspace=@rideshare/mobile",
     "check:dependencies": "npm run check:dependencies --workspace=@rideshare/mobile",
-    "check": "npm run lint && npm test && npm run check:dependencies && npm run export:android"
+    "check": "npm run lint && npm test && npm run admin:build && npm run check:dependencies && npm run export:android"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.17",

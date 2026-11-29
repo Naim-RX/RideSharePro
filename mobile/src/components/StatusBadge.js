@@ -8,7 +8,7 @@ const tones = {
   warning: { backgroundColor: colors.warningSoft, color: colors.warning },
   error: { backgroundColor: colors.dangerSoft, color: colors.danger },
 };
-const statuses = { open: 'info', assigned: 'info', in_progress: 'info', pending: 'warning', accepted: 'success', completed: 'success', cancelled: 'neutral', rejected: 'neutral' };
+const statuses = { open: 'info', assigned: 'info', in_progress: 'info', pending: 'warning', reviewing:'info',resolved:'success', accepted: 'success', completed: 'success', cancelled: 'neutral', rejected: 'neutral' };
 
 export default function StatusBadge({ status = 'open', label, tone }) {
   const appearance = tones[tone || statuses[status]] || tones.neutral;

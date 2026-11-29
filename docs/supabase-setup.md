@@ -78,7 +78,7 @@ npx.cmd supabase db push --dry-run --remote
 npx.cmd supabase db push --remote
 ```
 
-Use the CLI's interactive credential handling. Do not put passwords in command arguments, source files, or chat. A fresh project should list these seven migrations in order; an existing linked project lists only pending migrations:
+Use the CLI's interactive credential handling. Do not put passwords in command arguments, source files, or chat. A fresh project should list these twelve migrations in order; an existing linked project lists only pending migrations:
 
 1. `20261120000100_schema.sql`: tables, constraints, indexes, triggers, RLS enablement, and explicit table grants.
 2. `20261120000200_authorization.sql`: private caller-role helpers and row-read policies.
@@ -87,6 +87,11 @@ Use the CLI's interactive credential handling. Do not put passwords in command a
 5. `20261126000100_customer_posting.sql`: permitted Google place-ID storage and customer-only idempotent posting. See [customer posting](customer-posting.md).
 6. `20261126000200_biker_dashboard.sql`: private discovery projections, minimal Realtime publication, protected biker route inputs, and checked bids. See [biker dashboard](biker-dashboard.md).
 7. `20261126000300_fare_bidding.sql`: checked bid comparison/archive projections and bid Realtime publication. See [fare bidding](fare-bidding.md).
+8. `20261127000100_ride_assignment.sql`: fare-confirmed atomic assignment, private participant summaries and assigned-biker Realtime access. See [ride assignment](ride-assignment.md).
+9. `20261128000100_ride_lifecycle.sql`: role-checked lifecycle transitions, safe retries and participant ride details. See [ride lifecycle](ride-lifecycle.md).
+10. `20261129000100_history_ratings.sql`: participant history with cursor pagination and completed-customer ratings. See [history and ratings](history-ratings.md).
+11. `20261129000200_profiles_complaints.sql`: private categorized complaints, Pending/Reviewing/Resolved status migration and restricted administrator workflow. See [profiles and complaints](profiles-complaints.md).
+12. `20261129000300_admin_web.sql`: checked administrator counts/search/detail projections, owner-only role provisioning and idempotent audited account status management. See [admin setup](admin-web.md).
 
 Do not include development seed data in a hosted push. Seed execution is disabled in `config.toml`; do not add `--include-seed`. Future schema changes should use a new migration rather than editing a migration already applied to a project.
 

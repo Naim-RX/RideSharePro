@@ -1,5 +1,5 @@
 import {useCallback,useRef,useState} from 'react';
-import {AppState,Text} from 'react-native';
+import {AppState,Text,View} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import Screen from '../../components/Screen';
 import {BidCard,EmptyState,ErrorMessage,LoadingIndicator,ScreenHeader,SecondaryButton} from '../../components';
@@ -21,7 +21,7 @@ export default function BikerBidsScreen({navigation}) {
   return <Screen><ScreenHeader title="My bids" onBack={()=>navigation.goBack()} />
     {!connected?<ErrorMessage message="Live updates disconnected. Refresh to check your bid status." />:null}
     {loading?<LoadingIndicator label="Loading your bids…" />:null}<ErrorMessage message={error} onRetry={()=>load()} />
-    {bids.map(bid=><BidCard key={bid.id} bid={{bikerName:`${bid.pickup_label} → ${bid.destination_label}`,motorcycleLabel:`Ride: ${bid.ride_status}`,status:bid.status,fareLabel:`BDT ${Number(bid.amount).toFixed(2)}`}} />)}
+    {bids.map(bid=><View key={bid.id}><BidCard bid={{bikerName:`${bid.pickup_label} → ${bid.destination_label}`,motorcycleLabel:`Ride: ${bid.ride_status}`,status:bid.status,fareLabel:`BDT ${Number(bid.amount).toFixed(2)}`}} />{bid.status==='accepted'?<SecondaryButton title="View assignment" onPress={()=>navigation.navigate('Assignment',{rideId:bid.ride_id})} />:null}</View>)}
     {!loading && !error && !bids.length?<EmptyState title="No submitted bids" message="Your fare offers and their status will appear here." />:null}
     <Text style={{...typography.caption,color:colors.secondary}}>Pending offers are not confirmed bookings.</Text>
     {more?<SecondaryButton title="Load more bids" disabled={loading} onPress={()=>load(bids.at(-1))} />:null}<SecondaryButton title="Refresh bids" disabled={loading} onPress={()=>load()} />

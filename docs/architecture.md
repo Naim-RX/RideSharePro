@@ -2,7 +2,7 @@
 
 ## Current repository
 
-One Expo/React Native JavaScript mobile application, a reserved admin directory, versioned Supabase migrations, and separate database/authentication tests. The mobile authentication screens are connected to the hosted project configured in ignored mobile/.env.
+One Expo/React Native JavaScript mobile application, a separate React/Vite administrator web application, versioned Supabase migrations, and separate database/authentication tests. Both applications connect to the existing hosted project using their ignored public environment configuration.
 
 ## Mobile boundaries
 
@@ -35,9 +35,9 @@ Local-scope logout removes this device's SDK session, verifies persisted state i
 
 ## Database and verification
 
-The three existing migrations define schema, constraints, indexes, RLS/read policies, trusted signup initialization, and checked RPCs. No RLS policy was weakened for authentication. SQL tests run in isolated PostgreSQL; live authentication tests require owned test accounts and a configured hosted project. Live tests print no credentials and restore test metadata after escalation checks.
+The foundational migrations define schema, constraints, indexes, RLS/read policies, trusted signup initialization, and checked RPCs. Later migrations extend each approved phase. No RLS policy was weakened for authentication. SQL tests run in isolated PostgreSQL; live authentication tests require owned test accounts and a configured hosted project. Live tests print no credentials and restore test metadata after escalation checks.
 
-See [authentication](authentication.md), [authentication verification](authentication-verification.md), [database design](database.md), and [Supabase setup](supabase-setup.md). Assignment UI and full admin functionality remain later approved work.
+See [authentication](authentication.md), [authentication verification](authentication-verification.md), [database design](database.md), [Supabase setup](supabase-setup.md), and [administrator application](admin-web.md).
 
 ## Biker dashboard
 
@@ -45,7 +45,15 @@ See [authentication](authentication.md), [authentication verification](authentic
 
 ## Bid comparison and status
 
-`bidService` reads checked customer comparison and biker archive projections and owns ride-/biker-filtered bid subscriptions. Customer Home opens `CustomerBidsScreen`; biker Home opens `BikerBidsScreen`. Realtime invalidations, join/reconnect and foreground return refetch authorized data. Shared BidCards display real ratings and fare/status without a selection action. Database uniqueness and ride-first transaction locks serialize bid creation/revision against closure. See [fare bidding](fare-bidding.md).
+`bidService` reads checked customer comparison and biker archive projections and owns ride-/biker-filtered bid subscriptions. Customer Home opens `CustomerBidsScreen`; biker Home opens `BikerBidsScreen`. Realtime invalidations, join/reconnect and foreground return refetch authorized data. Shared BidCards display real ratings and fare/status, with selection available on pending offers for an open customer ride. Database uniqueness and ride-first transaction locks serialize bid creation/revision against closure. See [fare bidding](fare-bidding.md).
+
+`assignmentService` calls the checked atomic assignment RPC with the exact confirmed fare. The shared Assignment screen reads a participant-only summary; customer and biker dashboards expose it after assignment. Transactions lock ride, bid and biker account, accept one bid, reject competitors and take the biker offline together. Existing active-customer/active-biker unique indexes and composite accepted-bid foreign keys remain final database safeguards. See [assignment](ride-assignment.md).
+
+`lifecycleService` reads participant-only ride details and invokes row-locked status transitions. The shared Assignment screen now presents Ride details, with customer pre-start cancellation and assigned-biker start/completion confirmations. Realtime invalidation and foreground/focus refresh keep both roles current; terminal records remain accessible from history. Retries preserve original status timestamps. See [ride lifecycle](ride-lifecycle.md).
+
+Both History tabs now use one shared screen backed by participant-only cursor pagination. `historyService` also reads the owning customer's completed-ride rating context and submits one immutable rating through the checked RPC. Ride details embeds the reusable RatingForm; history refreshes on return and shows the persisted score. Bid averages/counts are derived from rating records. See [history and ratings](history-ratings.md).
+
+`accountService` reads the caller's canonical profile and submits approved profile fields through the existing checked RPC. Shared ProfileDetails refetches after Edit Profile. ComplaintsScreen uses participant-only ride selection and owner-only complaint pagination; creation derives reporter/status and checks category, description, participation and request-key reuse. Administrator review is restricted and audited. See [profiles and complaints](profiles-complaints.md).
 
 ## Maps preview boundary
 
