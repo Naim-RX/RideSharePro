@@ -38,7 +38,7 @@ export default function AssignmentScreen({navigation,route}) {
     {auth.profile.role==='customer' && assignment?.status==='completed'?<RatingForm key={rideId} rideId={rideId} />:null}
     {notice?<Text accessibilityRole="alert" style={{...typography.body,color:colors.success}}>{notice}</Text>:null}
     {action?<PrimaryButton title={action.label} disabled={loading||busy||!connected} onPress={()=>{setPending(action);setActionError('');}} />:null}
-    {auth.profile.role==='customer' && assignment?.status==='in_progress'?<Text style={{...typography.body,color:colors.secondary}}>The ride has started. Customer cancellation is no longer available.</Text>:null}
+    {auth.profile.role==='customer' && assignment?.status==='in_progress'?<Text style={{...typography.body,color:colors.secondaryText}}>The ride has started. Customer cancellation is no longer available.</Text>:null}
     <ConfirmDialog visible={Boolean(pending)} title={pending?.label} message={`${pending?.message || ''}${actionError?'\n\n'+actionError:''}`} loading={busy} onConfirm={()=>{void confirm();}} onCancel={()=>{if(!lock.current)setPending(null);}} />
     <SecondaryButton title="Refresh ride" onPress={load} disabled={loading||busy} />
   </Screen>;

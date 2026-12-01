@@ -11,4 +11,4 @@ export default function AssignmentCard({assignment}) {
     {['created_at','assigned_at','started_at','completed_at','cancelled_at'].filter(key=>assignment[key]).map(key=><Text key={key} style={styles.meta}>{key.replace('_at','').replace(/^./,letter=>letter.toUpperCase())}: {new Date(assignment[key]).toLocaleString()}</Text>)}
   </View>;
 }
-const styles=StyleSheet.create({card:{...borders.default,padding:spacing.sm,gap:spacing.xs,backgroundColor:colors.surface},title:{...typography.subheading,color:colors.text},text:{...typography.body,color:colors.text},meta:{...typography.caption,color:colors.secondary}});
+const styles=StyleSheet.create({card:{...borders.default,padding:spacing.sm,gap:spacing.xs,backgroundColor:colors.surface},title:{...typography.subheading,color:colors.text},text:{...typography.body,color:colors.text},meta:{...typography.caption,color:colors.secondaryText}});

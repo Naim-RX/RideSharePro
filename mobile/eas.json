@@ -1,0 +1,12 @@
+{
+  "cli": { "appVersionSource": "local" },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "developmentClient": false,
+      "environment": "preview",
+      "credentialsSource": "local",
+      "android": { "buildType": "apk" }
+    }
+  }
+}

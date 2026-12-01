@@ -19,6 +19,6 @@ export default function BidCard({ bid, onSelect, disabled = false, loading = fal
 const styles = StyleSheet.create({
   card: { ...borders.default, padding: spacing.sm, gap: spacing.xs, backgroundColor: colors.surface },
   name: { ...typography.subheading, color: colors.text },
-  meta: { ...typography.caption, color: colors.secondary },
+  meta: { ...typography.caption, color: colors.secondaryText },
   fare: { ...typography.subheading, color: colors.primary, marginVertical: spacing.xs },
 });

@@ -2,6 +2,20 @@ import { expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import Records from "./Records";
 
+test("clear filters resets search, status and cursor for an accessible table", async () => {
+  const list = vi.fn(async () => [{ id: "uid", full_name: "Customer", account_status: "active" }]);
+  render(<Records page="Customers" service={{ list }} />);
+  await screen.findByRole("region", { name: /Customers table/ });
+  fireEvent.change(screen.getByLabelText("Search"), { target: { value: "Customer" } });
+  fireEvent.change(screen.getByLabelText("Status"), { target: { value: "active" } });
+  await waitFor(() => expect(list).toHaveBeenLastCalledWith("Customers", { search: "Customer", status: "active" }, null));
+  fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  await waitFor(() => expect(list).toHaveBeenLastCalledWith("Customers", { search: "", status: "" }, null));
+  expect(screen.getByLabelText("Search")).toHaveValue("");
+  expect(screen.getByLabelText("Status")).toHaveValue("");
+  expect(screen.getByRole("region", { name: /Customers table/ })).toHaveAttribute("tabindex", "0");
+});
+
 test("loading hides empty state and failed management preserves a retryable dialog", async () => {
   let resolveList, rejectAction;
   const service = {

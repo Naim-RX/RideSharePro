@@ -48,4 +48,4 @@ export default function CustomerBidsScreen({navigation,route}) {
     <SecondaryButton title="Refresh bids" disabled={loading} onPress={()=>load()} />
   </Screen>;
 }
-const styles={text:{...typography.body,color:colors.secondary}};
+const styles={text:{...typography.body,color:colors.secondaryText}};

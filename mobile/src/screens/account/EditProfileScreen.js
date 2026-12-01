@@ -12,7 +12,7 @@ export default function EditProfileScreen({navigation}){
  useFocusEffect(useCallback(()=>{alive.current=true;load();return()=>{alive.current=false;version.current++;};},[load]));
  async function save(){if(lock.current||!record)return;const issues=validateProfile(values);setErrors(issues);if(Object.keys(issues).length)return;lock.current=true;setBusy(true);setError('');setNotice('');try{const data=await createAccountService().update(values,record.gender);if(alive.current){setRecord(data);setValues({fullName:data.full_name,mobile:data.mobile});setNotice('Profile saved.');}}catch(e){if(alive.current)setError(e.message);}finally{lock.current=false;if(alive.current)setBusy(false);}}
  return <Screen><ScreenHeader title="Edit profile" onBack={()=>navigation.goBack()} />
-  <Text style={{...typography.body,color:colors.secondary}}>Email: {auth.session.user.email}. Email and account role cannot be edited here.</Text>
+  <Text style={{...typography.body,color:colors.secondaryText}}>Email: {auth.session.user.email}. Email and account role cannot be edited here.</Text>
   {loading?<LoadingIndicator label="Loading profile…" />:null}<ErrorMessage message={error} onRetry={load} />
   <TextField label="Full name" value={values.fullName} onChangeText={value=>setValues(old=>({...old,fullName:value}))} error={errors.fullName} editable={!loading&&!busy&&Boolean(record)} maxLength={100} autoCapitalize="words" />
   <TextField label="Mobile number" value={values.mobile} onChangeText={value=>setValues(old=>({...old,mobile:value}))} error={errors.mobile} editable={!loading&&!busy&&Boolean(record)} maxLength={25} keyboardType="phone-pad" />

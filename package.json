@@ -41,7 +41,11 @@
     "auth:test:live": "node scripts/test-auth-live.mjs verify",
     "export:android": "npm run export:android --workspace=@rideshare/mobile",
     "check:dependencies": "npm run check:dependencies --workspace=@rideshare/mobile",
-    "check": "npm run lint && npm test && npm run admin:build && npm run check:dependencies && npm run export:android"
+    "check": "npm run lint && npm test && npm run admin:build && npm run check:dependencies && npm run export:android",
+    "release:signing": "node scripts/release/prepare-signing.mjs",
+    "release:apk": "node scripts/release/build-android.mjs",
+    "release:verify": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/release/verify-android.ps1",
+    "release:test": "node --test scripts/release/release.test.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.17",

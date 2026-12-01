@@ -1,18 +1,22 @@
 export const colors = {
-  primary: '#165BB4',
-  background: '#F7F8FA',
+  primary: '#173B67',
+  background: '#F4F6FA',
   surface: '#FFFFFF',
-  text: '#20242A',
-  secondary: '#667085',
-  border: '#E5E7EB',
-  danger: '#B42318',
-  success: '#17663A',
-  primarySoft: '#EEF4FC',
+  text: '#142238',
+  secondary: '#64748B',
+  // Text variants meet 4.5:1 on both the background and white surfaces.
+  secondaryText: '#5E6E84',
+  border: '#DCE2EB',
+  buttonText: '#FFFFFF',
+  danger: '#DC2626',
+  dangerText: '#D32323',
+  success: '#15803D',
+  primarySoft: '#E3EDF9',
   successSoft: '#ECF8F0',
-  dangerSoft: '#FFF1F0',
-  warning: '#854A0E',
+  dangerSoft: '#FFFFFF',
+  warning: '#B45309',
   warningSoft: '#FFF6E8',
-  overlay: 'rgba(32, 36, 42, 0.45)',
+  overlay: 'rgba(20, 34, 56, 0.45)',
 };
 
 export const spacing = { xs: 8, sm: 16, md: 24, lg: 32, xl: 40 };

@@ -24,5 +24,5 @@ const styles = StyleSheet.create({
   selected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   optionText: { ...typography.body, color: colors.text },
   selectedText: { color: colors.primary, fontWeight: '600' },
-  error: { ...typography.caption, color: colors.danger },
+  error: { ...typography.caption, color: colors.dangerText },
 });

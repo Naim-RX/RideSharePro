@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Text } from 'react-native';
+import { Keyboard, Text } from 'react-native';
 import Screen from '../../components/Screen';
-import { ErrorMessage, PrimaryButton, ScreenHeader, TextField } from '../../components';
+import { ConfirmDialog, ErrorMessage, PrimaryButton, ScreenHeader, TextField } from '../../components';
 import RouteSummary from '../../components/RouteSummary';
 import { useAuth } from '../../context/AuthContext';
 import { createRideService, validateDraft, validateFare } from '../../services/rideService';
@@ -13,6 +13,7 @@ export default function CustomerPostRideScreen({ navigation, route }) {
   const [fare, setFare] = useState(pending?.fare || ''); const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   const [attempted, setAttempted] = useState(Boolean(pending)); const lock = useRef(false); const submittedDraft = useRef(pending || null);
   const [invalid, setInvalid] = useState('');
+  const [confirming, setConfirming] = useState(false);
   const alive = useRef(true);
   useEffect(() => () => { alive.current = false; }, []);
   async function post() {
@@ -31,10 +32,15 @@ export default function CustomerPostRideScreen({ navigation, route }) {
   return <Screen>
     <ScreenHeader title="Post ride" onBack={busy ? undefined : () => navigation.goBack()} />
     <RouteSummary pickup={pickup || { label: pending?.pickupLabel || 'Pickup not selected' }} destination={destination || { label: pending?.destinationLabel || 'Destination not selected' }} estimate={estimate} />
-    <Text style={{ ...typography.caption, color: colors.secondary }}>Your original location search text is saved as the ride label. Google addresses and route estimates are used for this preview only.</Text>
+    <Text style={{ ...typography.caption, color: colors.secondaryText }}>Review your route and enter the fare you would like to offer.</Text>
     <TextField label="Expected fare (BDT)" value={fare} onChangeText={value => { setFare(value); setInvalid(''); }} keyboardType="decimal-pad" editable={!busy && !attempted} error={invalid} maxLength={9} />
     <ErrorMessage message={error} />
-    {attempted && !busy ? <Text style={{ ...typography.caption, color: colors.secondary }}>Retry uses the same ride details so a connection failure cannot create a duplicate.</Text> : null}
-    <PrimaryButton title={attempted && !busy ? 'Retry Post Ride' : 'Post Ride'} loading={busy} onPress={post} />
+    {attempted && !busy ? <Text style={{ ...typography.caption, color: colors.secondaryText }}>Retry uses the same ride details so a connection failure cannot create a duplicate.</Text> : null}
+    <PrimaryButton title={attempted && !busy ? 'Retry Post Ride' : 'Post Ride'} loading={busy} onPress={() => {
+      Keyboard.dismiss();
+      if (attempted || !validateFare(fare)) { void post(); return; }
+      setConfirming(true);
+    }} />
+    <ConfirmDialog visible={confirming} title="Post this ride?" message={`Offer BDT ${Number(fare || 0).toFixed(2)} for this route? Bikers will be able to send you bids.`} confirmLabel="Confirm posting" onConfirm={() => { setConfirming(false); void post(); }} onCancel={() => setConfirming(false)} />
   </Screen>;
 }

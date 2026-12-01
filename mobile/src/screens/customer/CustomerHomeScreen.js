@@ -42,7 +42,8 @@ export default function CustomerHomeScreen({ navigation }) {
   }
   return <Screen>
     <ScreenHeader title="Book a ride" />
-    {Platform.OS !== 'android' || !Constants.expoConfig?.extra?.googleMapsAndroidConfigured ? <ErrorMessage message="Map preview is not configured on this device." /> : <>
+    {active.length > 0 ? <Text style={styles.text}>You already have an active ride. Open it below to view bids or ride details.</Text> : null}
+    {active.length || pending ? null : Platform.OS !== 'android' || !Constants.expoConfig?.extra?.googleMapsAndroidConfigured ? <ErrorMessage message="Map preview is not configured on this device." /> : <>
       <LocationField key={`pickup-${active[0]?.id || 'new'}`} label="Pickup" onChange={setPickup} disabled={loading || active.length > 0 || Boolean(pending) || Boolean(error)} />
       <LocationField key={`destination-${active[0]?.id || 'new'}`} label="Destination" onChange={setDestination} disabled={loading || active.length > 0 || Boolean(pending) || Boolean(error)} />
       <ErrorMessage message={validation} />
@@ -60,4 +61,4 @@ export default function CustomerHomeScreen({ navigation }) {
     <SecondaryButton title="Refresh rides" onPress={load} disabled={loading} />
   </Screen>;
 }
-const styles = StyleSheet.create({ heading: { ...typography.subheading, color: colors.text }, text: { ...typography.body, color: colors.secondary }, group: { gap: spacing.sm } });
+const styles = StyleSheet.create({ heading: { ...typography.subheading, color: colors.text }, text: { ...typography.body, color: colors.secondaryText }, group: { gap: spacing.sm } });

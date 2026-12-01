@@ -168,6 +168,9 @@ export default function Records({ page, service }) {
           </select>
         </label>
         <button type="submit">Search</button>
+        <button type="button" disabled={busy || (!search && !filters.search && !filters.status)} onClick={() => {
+          setSearch(""); setFilters({ search: "", status: "" }); setCursor(null); setTrail([]); setNotice("");
+        }}>Clear filters</button>
       </form>
       {notice ? (
         <p role="status" className="success">
@@ -184,7 +187,7 @@ export default function Records({ page, service }) {
         <p className="empty">No matching {page.toLowerCase()}.</p>
       ) : null}
       {rows.length > 0 ? (
-        <div className="table-wrap">
+        <div className="table-wrap" role="region" aria-label={`${page} table, scroll horizontally for more columns`} tabIndex={0}>
           <table>
             <caption className="sr-only">{page}, newest first</caption>
             <thead>
@@ -280,7 +283,7 @@ export default function Records({ page, service }) {
                       </td>
                       <td>{fare(row)}</td>
                       <td>
-                        <span className="badge">{label(row.status)}</span>
+                        <span className={`badge ${row.status}`}>{label(row.status)}</span>
                       </td>
                       <td>{date(row.created_at)}</td>
                       <td>
@@ -310,7 +313,7 @@ export default function Records({ page, service }) {
                         ) : null}
                       </td>
                       <td>
-                        <span className="badge">{label(row.status)}</span>
+                        <span className={`badge ${row.status}`}>{label(row.status)}</span>
                       </td>
                       <td>{date(row.created_at)}</td>
                       <td>
@@ -347,7 +350,7 @@ export default function Records({ page, service }) {
         >
           Previous
         </button>
-        <span>Page {trail.length + 1} · up to 25 records</span>
+        <span aria-live="polite">Page {trail.length + 1} · up to 25 records</span>
         <button
           disabled={loading || rows.length !== 25}
           onClick={() => {

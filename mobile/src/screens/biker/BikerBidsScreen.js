@@ -23,7 +23,7 @@ export default function BikerBidsScreen({navigation}) {
     {loading?<LoadingIndicator label="Loading your bids…" />:null}<ErrorMessage message={error} onRetry={()=>load()} />
     {bids.map(bid=><View key={bid.id}><BidCard bid={{bikerName:`${bid.pickup_label} → ${bid.destination_label}`,motorcycleLabel:`Ride: ${bid.ride_status}`,status:bid.status,fareLabel:`BDT ${Number(bid.amount).toFixed(2)}`}} />{bid.status==='accepted'?<SecondaryButton title="View assignment" onPress={()=>navigation.navigate('Assignment',{rideId:bid.ride_id})} />:null}</View>)}
     {!loading && !error && !bids.length?<EmptyState title="No submitted bids" message="Your fare offers and their status will appear here." />:null}
-    <Text style={{...typography.caption,color:colors.secondary}}>Pending offers are not confirmed bookings.</Text>
+    <Text style={{...typography.caption,color:colors.secondaryText}}>Pending offers are not confirmed bookings.</Text>
     {more?<SecondaryButton title="Load more bids" disabled={loading} onPress={()=>load(bids.at(-1))} />:null}<SecondaryButton title="Refresh bids" disabled={loading} onPress={()=>load()} />
   </Screen>;
 }

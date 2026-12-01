@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
-import { Platform, Text } from 'react-native';
+import { Keyboard, Platform, Text } from 'react-native';
 import Constants from 'expo-constants';
 import { useFocusEffect } from '@react-navigation/native';
 import Screen from '../../components/Screen';
-import { ErrorMessage, LoadingIndicator, PrimaryButton, RideCard, ScreenHeader, SecondaryButton, TextField } from '../../components';
+import { ConfirmDialog, ErrorMessage, LoadingIndicator, PrimaryButton, RideCard, ScreenHeader, SecondaryButton, TextField } from '../../components';
 import RouteMap from '../../components/RouteMap';
 import RouteSummary from '../../components/RouteSummary';
 import { useAuth } from '../../context/AuthContext';
@@ -19,6 +19,7 @@ export default function BikerRideDetailsScreen({ route, navigation }) {
   const [ride, setRide] = useState(null); const [estimate, setEstimate] = useState(null); const [fare, setFare] = useState('');
   const [loading, setLoading] = useState(true); const [busy, setBusy] = useState(false); const [mapBusy, setMapBusy] = useState(false); const [error, setError] = useState(''); const [mapError, setMapError] = useState(''); const [notice, setNotice] = useState('');
   const [fareError, setFareError] = useState('');
+  const [confirming, setConfirming] = useState(false);
   const version = useRef(0); const alive = useRef(false); const bidLock = useRef(false); const mapAbort = useRef(null);
   const load = useCallback(async () => {
     const current = ++version.current; setLoading(true); setError('');
@@ -63,9 +64,14 @@ export default function BikerRideDetailsScreen({ route, navigation }) {
       {Platform.OS === 'android' && Constants.expoConfig?.extra?.googleMapsAndroidConfigured ? <SecondaryButton title="Preview route" onPress={preview} loading={mapBusy} disabled={loading || busy || mapBusy} /> : <Text style={styles.text}>Map preview is not configured on this device.</Text>}
       <ErrorMessage message={mapError} />
       {estimate ? <><RouteSummary pickup={{ label: ride.pickup_label }} destination={{ label: ride.destination_label }} estimate={estimate} /><RouteMap pickup={estimate.pickup} destination={estimate.destination} coordinates={estimate.coordinates} /></> : null}
-      <TextField label="Proposed fare (BDT)" value={fare} onChangeText={value => { setFare(value); setFareError(''); }} keyboardType="decimal-pad" editable={!busy} maxLength={9} error={fareError} helperText="Enter a positive amount with at most two decimal places." />
+      <TextField label="Proposed fare (BDT)" value={fare} onChangeText={value => { setFare(value); setFareError(''); }} keyboardType="decimal-pad" editable={!busy} maxLength={9} error={fareError} helperText="Enter your offer with up to two decimal places. The customer must select your bid before the ride is assigned." />
       <ErrorMessage message={error} onRetry={load} />
-      <PrimaryButton title="Submit Bid" onPress={bid} loading={busy} disabled={loading || !fare || (ride.bid_status && ride.bid_status !== 'pending')} />
+      <PrimaryButton title="Submit Bid" onPress={() => {
+        Keyboard.dismiss();
+        if (!validateFare(fare)) { void bid(); return; }
+        setConfirming(true);
+      }} loading={busy} disabled={loading || !fare || (ride.bid_status && ride.bid_status !== 'pending')} />
+      <ConfirmDialog visible={confirming} title="Send this bid?" message={`Offer BDT ${Number(fare || 0).toFixed(2)} for this ride? This is a fare offer, not a confirmed booking.`} confirmLabel="Confirm bid" onConfirm={() => { setConfirming(false); void bid(); }} onCancel={() => setConfirming(false)} />
       {notice ? <Text accessibilityRole="alert" style={styles.text}>{notice}</Text> : null}
     </> : null}
   </Screen>;

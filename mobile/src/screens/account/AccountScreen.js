@@ -24,5 +24,5 @@ export default function AccountScreen({ role,navigation }) {
 const styles = StyleSheet.create({
   details: { ...borders.default, padding: spacing.sm, backgroundColor: colors.surface, gap: spacing.sm },
   text: { ...typography.body, color: colors.text },
-  secondary: { ...typography.body, color: colors.secondary },
+  secondary: { ...typography.body, color: colors.secondaryText },
 });

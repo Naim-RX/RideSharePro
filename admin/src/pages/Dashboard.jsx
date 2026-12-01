@@ -10,9 +10,12 @@ const labels = {
 export default function Dashboard({ service }) {
   const [data, setData] = useState(null),
     [error, setError] = useState(""),
+    [loading, setLoading] = useState(true),
     [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
+    setLoading(true);
+    setError("");
     service
       .dashboard()
       .then((value) => {
@@ -23,6 +26,9 @@ export default function Dashboard({ service }) {
       })
       .catch((e) => {
         if (alive) setError(e.message);
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
       });
     return () => {
       alive = false;
@@ -32,7 +38,7 @@ export default function Dashboard({ service }) {
     <>
       <div className="page-heading">
         <h1>Dashboard</h1>
-        <button onClick={() => setAttempt(attempt + 1)}>
+        <button disabled={loading} onClick={() => setAttempt(attempt + 1)}>
           Refresh statistics
         </button>
       </div>
@@ -41,8 +47,8 @@ export default function Dashboard({ service }) {
           {error}
         </p>
       ) : null}
-      {!data && !error ? <p role="status">Loading statistics…</p> : null}
-      <div className="stats">
+      {loading ? <p role="status">{data ? "Refreshing statistics…" : "Loading statistics…"}</p> : null}
+      <div className="stats" aria-busy={loading}>
         {data &&
           Object.entries(labels).map(([key, label]) => (
             <section key={key} className="stat">

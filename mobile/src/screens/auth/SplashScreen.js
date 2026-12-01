@@ -17,5 +17,5 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface, justifyContent: 'center', padding: spacing.sm },
   wordmark: { alignItems: 'center', gap: spacing.xs },
   title: { ...typography.title, color: colors.primary },
-  subtitle: { ...typography.caption, color: colors.secondary },
+  subtitle: { ...typography.caption, color: colors.secondaryText },
 });

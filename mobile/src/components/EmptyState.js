@@ -15,5 +15,5 @@ export default function EmptyState({ title = 'Nothing here yet', message, action
 const styles = StyleSheet.create({
   container: { gap: spacing.xs, paddingVertical: spacing.md },
   title: { ...typography.subheading, color: colors.text },
-  message: { ...typography.body, color: colors.secondary },
+  message: { ...typography.body, color: colors.secondaryText },
 });

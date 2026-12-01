@@ -9,5 +9,5 @@ export default function ErrorMessage({ message, onRetry }) {
 
 const styles = StyleSheet.create({
   container: { gap: spacing.xs },
-  text: { ...typography.body, color: colors.danger },
+  text: { ...typography.body, color: colors.dangerText },
 });

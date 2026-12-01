@@ -13,8 +13,8 @@ export default function ScreenHeader({ title, subtitle, onBack, backLabel = 'Bac
 
 const styles = StyleSheet.create({
   container: { gap: spacing.xs },
-  back: { minHeight: sizes.buttonHeight, alignSelf: 'flex-start', justifyContent: 'center', paddingRight: spacing.sm },
+  back: { minHeight: sizes.buttonHeight, minWidth: sizes.buttonHeight, alignSelf: 'flex-start', justifyContent: 'center', paddingRight: spacing.sm },
   link: { ...typography.button, color: colors.primary },
   title: { ...typography.title, color: colors.text },
-  subtitle: { ...typography.body, color: colors.secondary },
+  subtitle: { ...typography.body, color: colors.secondaryText },
 });

@@ -126,6 +126,25 @@ async function login(page) {
   await page.getByLabel("Password", { exact: true }).fill("TestPassword123");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
 }
+
+test("Midnight Blue layouts remain readable at desktop and narrow widths", async ({ page }) => {
+  await backend(page);
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toHaveCSS("background-color", "rgb(23, 59, 103)");
+  await login(page);
+  for (const width of [1365, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const name of ["Dashboard", "Customers", "Bikers", "Rides", "Complaints"]) {
+      await page.getByRole("button", { name, exact: true }).click();
+      await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+      if (name === "Dashboard") await expect(page.locator(".stat")).toHaveCount(6);
+      else await expect(page.locator("tbody tr")).toHaveCount(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(await page.getByRole("button", { name: "Logout", exact: true }).evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48);
+      await page.screenshot({ path: `.expo/verification/admin-browser/midnight-${name.toLowerCase()}-${width}.png`, fullPage: true });
+    }
+  }
+});
 test("complete administrator table/confirmation/filter/detail/logout flow in browser", async ({
   page,
 }) => {

@@ -2,7 +2,7 @@ import { forwardRef, useId, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { borders, colors, sizes, spacing, typography } from '../theme';
 
-const TextField = forwardRef(function TextField({ label, error, helperText, trailing, onFocus, onBlur, editable = true, ...props }, ref) {
+const TextField = forwardRef(function TextField({ label, error, helperText, trailing, onFocus, onBlur, editable = true, multiline = false, ...props }, ref) {
   const id = useId();
   const [focused, setFocused] = useState(false);
   return (
@@ -13,13 +13,16 @@ const TextField = forwardRef(function TextField({ label, error, helperText, trai
           {...props}
           ref={ref}
           editable={editable}
+          multiline={multiline}
           accessibilityLabel={label}
           accessibilityLabelledBy={id}
           accessibilityHint={error || helperText}
-          placeholderTextColor={colors.secondary}
+          placeholderTextColor={colors.secondaryText}
+          selectionColor={colors.primary}
+          cursorColor={colors.primary}
           onFocus={(event) => { setFocused(true); onFocus?.(event); }}
           onBlur={(event) => { setFocused(false); onBlur?.(event); }}
-          style={styles.input}
+          style={[styles.input, multiline && styles.multiline]}
         />
         {trailing}
       </View>
@@ -36,6 +39,7 @@ const styles = StyleSheet.create({
   field: { ...borders.default, minHeight: sizes.inputHeight, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center' },
   input: { ...typography.body, flex: 1, minWidth: 0, minHeight: sizes.inputHeight, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, color: colors.text },
   disabled: { backgroundColor: colors.background },
-  error: { ...typography.caption, color: colors.danger },
-  helper: { ...typography.caption, color: colors.secondary },
+  multiline: { minHeight: 112, textAlignVertical: 'top' },
+  error: { ...typography.caption, color: colors.dangerText },
+  helper: { ...typography.caption, color: colors.secondaryText },
 });

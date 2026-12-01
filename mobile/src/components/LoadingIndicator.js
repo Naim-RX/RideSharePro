@@ -7,5 +7,5 @@ export default function LoadingIndicator({ label = 'Loading…' }) {
 
 const styles = StyleSheet.create({
   container: { paddingVertical: spacing.sm, alignItems: 'center', gap: spacing.xs },
-  label: { ...typography.body, color: colors.secondary },
+  label: { ...typography.body, color: colors.secondaryText },
 });

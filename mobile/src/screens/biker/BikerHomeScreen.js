@@ -45,7 +45,7 @@ export default function BikerHomeScreen({ navigation }) {
     <ScreenHeader title="Available rides" />
     <SecondaryButton title="My bids" onPress={()=>navigation.navigate('BikerBids')} />
     {assignment?<><AssignmentCard assignment={assignment} /><SecondaryButton title="View assignment" onPress={()=>navigation.navigate('Assignment',{rideId:assignment.id})} /></>:null}
-    <View style={styles.row}><Text style={styles.text}>{online ? 'Online' : 'Offline'}</Text><Switch accessibilityLabel="Biker availability" accessibilityState={{disabled:availabilityDisabled}} value={online} onValueChange={toggle} disabled={availabilityDisabled} trackColor={{ true: colors.primary }} /></View>
+    <View style={styles.row}><Text style={styles.text}>{online ? 'Online' : 'Offline'}</Text><Switch accessibilityLabel="Biker availability" accessibilityState={{disabled:availabilityDisabled}} value={online} onValueChange={toggle} disabled={availabilityDisabled} trackColor={{ true: colors.primarySoft, false: colors.border }} thumbColor={online ? colors.primary : colors.secondary} style={styles.switch} /></View>
     {!connected ? <ErrorMessage message="Live updates disconnected. Refresh to check current availability." /> : null}
     <ErrorMessage message={error} onRetry={() => load()} />
     {loading || busy ? <LoadingIndicator label="Checking available rides…" /> : null}
@@ -56,4 +56,4 @@ export default function BikerHomeScreen({ navigation }) {
     <SecondaryButton title="Refresh rides" onPress={() => load()} disabled={loading || busy} />
   </Screen>;
 }
-const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, text: { ...typography.body, color: colors.text } });
+const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, switch: { minHeight: 48, minWidth: 48 }, text: { ...typography.body, color: colors.text } });

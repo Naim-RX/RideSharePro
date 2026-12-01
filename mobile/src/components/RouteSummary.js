@@ -15,4 +15,4 @@ export default function RouteSummary({ pickup, destination, estimate }) {
     </> : null}
   </View>;
 }
-const styles = StyleSheet.create({ box: { ...borders.default, padding: spacing.sm, gap: spacing.xs, backgroundColor: colors.surface }, label: { ...typography.caption, color: colors.secondary }, text: { ...typography.body, color: colors.text }, attribution: { fontSize: 12, color: '#5E5E5E' } });
+const styles = StyleSheet.create({ box: { ...borders.default, padding: spacing.sm, gap: spacing.xs, backgroundColor: colors.surface }, label: { ...typography.caption, color: colors.secondaryText }, text: { ...typography.body, color: colors.text }, attribution: { fontSize: 12, color: '#5E5E5E' } });

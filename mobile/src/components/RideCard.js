@@ -22,8 +22,8 @@ export default function RideCard({ ride, onPress, actionLabel = 'View ride', dis
 const styles = StyleSheet.create({
   card: { ...borders.default, padding: spacing.sm, gap: spacing.sm, backgroundColor: colors.surface },
   location: { gap: spacing.xs },
-  label: { ...typography.label, color: colors.secondary },
+  label: { ...typography.label, color: colors.secondaryText },
   body: { ...typography.body, color: colors.text },
-  meta: { ...typography.caption, color: colors.secondary },
+  meta: { ...typography.caption, color: colors.secondaryText },
   fare: { ...typography.subheading, color: colors.text },
 });

@@ -17,4 +17,4 @@ export default function AccountAccessScreen() {
   );
 }
 
-const styles = StyleSheet.create({ text: { ...typography.body, color: colors.secondary } });
+const styles = StyleSheet.create({ text: { ...typography.body, color: colors.secondaryText } });

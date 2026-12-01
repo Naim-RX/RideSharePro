@@ -16,6 +16,11 @@ test('validates proposed fare beside the field and submits a bid without assignm
   expect(screen.getByText('Enter a positive BDT fare with at most two decimal places.')).toBeVisible();expect(bid).not.toHaveBeenCalled();
   await fireEvent.changeText(screen.getByLabelText('Proposed fare (BDT)'),'170');
   await fireEvent.press(screen.getByRole('button',{name:'Submit Bid'}));
+  expect(bid).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button',{name:'Cancel'}));
+  expect(bid).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button',{name:'Submit Bid'}));
+  await fireEvent.press(screen.getByRole('button',{name:'Confirm bid'}));
   expect(bid).toHaveBeenCalledWith('ride','170');expect(await screen.findByText('Bid submitted. Your fare offer is pending.')).toBeVisible();
 });
 
