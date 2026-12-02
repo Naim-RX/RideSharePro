@@ -1,11 +1,11 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing, typography } from '../theme';
 
 function initials(name = '') {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'R';
 }
 
-export default function ProfileHeader({ name, eyebrow = 'RideShare Pro', subtitle }) {
+export default function ProfileHeader({ name, eyebrow = 'RideShare Pro', subtitle, onAvatarPress }) {
   return (
     <View style={styles.row}>
       <View style={styles.copy}>
@@ -13,7 +13,9 @@ export default function ProfileHeader({ name, eyebrow = 'RideShare Pro', subtitl
         <Text accessibilityRole="header" style={styles.name}>{name || 'Welcome'}</Text>
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       </View>
-      <View accessibilityLabel="Profile avatar" style={styles.avatar}><Text style={styles.initials}>{initials(name)}</Text></View>
+      <Pressable accessibilityRole="button" accessibilityLabel="Open profile" onPress={onAvatarPress} disabled={!onAvatarPress} style={styles.avatar}>
+        <Text style={styles.initials}>{initials(name)}</Text>
+      </Pressable>
     </View>
   );
 }

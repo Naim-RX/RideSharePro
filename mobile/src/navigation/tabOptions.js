@@ -1,13 +1,15 @@
+import AppIcon from '../components/AppIcon';
 import { colors, typography } from '../theme';
 
-// Both participant roles use the same labels, targets and keyboard behavior.
-export const tabOptions = {
+const icons = { Home: 'home', History: 'history', Profile: 'profile' };
+
+export const tabOptions = ({ route }) => ({
   headerShown: false,
   tabBarActiveTintColor: colors.primary,
   tabBarInactiveTintColor: colors.secondaryText,
-  tabBarLabelPosition: 'beside-icon',
-  tabBarLabelStyle: { ...typography.label },
-  tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, minHeight: 56 },
+  tabBarLabelPosition: 'below-icon',
+  tabBarLabelStyle: { ...typography.label, fontSize: 12, lineHeight: 16 },
+  tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, minHeight: 64, paddingTop: 6, elevation: 8 },
   tabBarHideOnKeyboard: true,
-  tabBarIcon: () => null,
-};
+  tabBarIcon: ({ color, size }) => <AppIcon name={icons[route.name] || 'history'} color={color} size={size} />,
+});

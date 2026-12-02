@@ -2,11 +2,13 @@ import { useCallback, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Screen from '../../components/Screen';
-import { ErrorMessage, LoadingIndicator, PrimaryButton, ProfileHeader, ScreenHeader, SecondaryButton, StatusBadge, TextField } from '../../components';
+import { ErrorMessage, LoadingIndicator, PrimaryButton, ScreenHeader, StatusBadge, TextField } from '../../components';
 import { useAuth } from '../../context/AuthContext';
 import { createBikerService } from '../../services/bikerService';
 import { borders, colors, shadows, spacing, typography } from '../../theme';
 import ProfileDetails from '../../components/ProfileDetails';
+import ProfileHero from '../../components/ProfileHero';
+import LogoutAction from '../../components/LogoutAction';
 
 export default function BikerProfileScreen({ navigation }) {
   const auth = useAuth(); const [model, setModel] = useState(''); const [plate, setPlate] = useState(''); const [online, setOnline] = useState(false);
@@ -22,14 +24,14 @@ export default function BikerProfileScreen({ navigation }) {
     catch (e) { setError(e.message); } finally { setBusy(false); lock.current = false; }
   }
   return <Screen>
-    <ScreenHeader title="Biker profile" subtitle="Manage your account, motorcycle, and ride history." />
-    <ProfileHeader name={auth.profile?.full_name} eyebrow="Biker account" subtitle={auth.session.user.email} />
+    <ScreenHeader title="Rider profile" subtitle="Your account and motorcycle details." />
+    <ProfileHero name={auth.profile?.full_name} email={auth.session.user.email} role="biker" />
+    <ProfileDetails navigation={navigation} role="biker" />
     <View style={styles.card}>
-      <StatusBadge label={online ? 'Online' : 'Offline'} tone={online ? 'success' : 'neutral'} />
-      <ProfileDetails navigation={navigation} />
-    </View>
-    <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.sectionTitle}>Motorcycle</Text>
+      <View style={styles.vehicleHeading}>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>Motorcycle</Text>
+        <StatusBadge label={online ? 'Online' : 'Offline'} tone={online ? 'success' : 'neutral'} />
+      </View>
       <Text style={styles.hint}>Customers see this model on your fare offers. You must save a model and plate before going online.</Text>
       {loading ? <LoadingIndicator label="Loading your motorcycle…" /> : null}
       <TextField label="Motorcycle model" value={model} onChangeText={setModel} editable={!busy && !loading} maxLength={80} />
@@ -38,13 +40,13 @@ export default function BikerProfileScreen({ navigation }) {
     </View>
     <ErrorMessage message={error} />
     {notice ? <Text accessibilityRole="alert" style={styles.notice}>{notice}</Text> : null}
-    <SecondaryButton title="Ride history" onPress={() => navigation.navigate('RideHistory')} />
-    <PrimaryButton title="Logout" onPress={auth.logout} disabled={busy} />
+    <LogoutAction onLogout={auth.logout} disabled={busy} />
   </Screen>;
 }
 
 const styles = StyleSheet.create({
   card: { ...borders.default, ...shadows.card, gap: spacing.sm, padding: spacing.sm, backgroundColor: colors.surface },
+  vehicleHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   sectionTitle: { ...typography.subheading, color: colors.text },
   hint: { ...typography.caption, color: colors.secondaryText },
   notice: { ...typography.body, color: colors.success },

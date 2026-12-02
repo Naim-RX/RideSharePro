@@ -65,5 +65,11 @@ export function createRideService(client = getSupabase(), storage = AsyncStorage
   };
 }
 export function rideCardData(ride) {
-  return { status: ride.status, pickupLabel: ride.pickup_label, destinationLabel: ride.destination_label, fareLabel: `BDT ${Number(ride.agreed_fare ?? ride.expected_fare).toFixed(2)}` };
+  return {
+    status: ride.status,
+    pickupLabel: ride.pickup_label,
+    destinationLabel: ride.destination_label,
+    dateLabel: ride.created_at ? new Date(ride.created_at).toLocaleDateString() : null,
+    fareLabel: `BDT ${Number(ride.agreed_fare ?? ride.expected_fare).toFixed(2)}`,
+  };
 }

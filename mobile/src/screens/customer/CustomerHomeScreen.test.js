@@ -17,4 +17,6 @@ test('active ride replaces unavailable booking inputs with a direct ride action'
   expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'View bids' }));
   expect(navigate).toHaveBeenCalledWith('CustomerBids', { rideId: 'ride' });
+  await fireEvent.press(screen.getByRole('button', { name: 'See all' }));
+  expect(navigate).toHaveBeenCalledWith('History');
 });

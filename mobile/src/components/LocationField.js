@@ -6,8 +6,9 @@ import ErrorMessage from './ErrorMessage';
 import LoadingIndicator from './LoadingIndicator';
 import { requestMap } from '../services/mapsService';
 import { borders, colors, spacing, typography } from '../theme';
+import AppIcon from './AppIcon';
 
-export default function LocationField({ label, onChange, disabled }) {
+export default function LocationField({ label, onChange, disabled, icon = 'pickup' }) {
   const [query, setQuery] = useState(''); const [selected, setSelected] = useState(false);
   const [suggestions, setSuggestions] = useState([]); const [error, setError] = useState('');
   const [loading, setLoading] = useState(false); const [searched, setSearched] = useState(false);
@@ -42,7 +43,7 @@ export default function LocationField({ label, onChange, disabled }) {
     finally { if (version.current === current && !controller.signal.aborted) setLoading(false); }
   }
   return <View style={styles.group}>
-    <TextField label={label} value={query} editable={!disabled && !(loading && selected)} autoCorrect={false} maxLength={200}
+    <TextField label={label} leading={<AppIcon name={icon} color={colors.primary} />} value={query} editable={!disabled && !(loading && selected)} autoCorrect={false} maxLength={200}
       placeholder="Search for a location" onChangeText={text => {
         version.current++; abort.current?.abort(); setQuery(text); setSelected(false); setSuggestions([]); setError(''); setLoading(false); setSearched(false); onChange(null);
         if (!text.trim()) token.current = null;
