@@ -1,4 +1,4 @@
-param([string]$ApkPath = (Join-Path $PSScriptRoot '../../artifacts/android/RideSharePro-1.0.0-preview.apk'))
+param([string]$ApkPath = (Join-Path $PSScriptRoot '../../artifacts/android/RideSharePro-1.0.1-preview.apk'))
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $releaseRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -21,7 +21,7 @@ if ($signing -notmatch 'certificate SHA-1 digest:\s*([a-f0-9]+)') { throw 'No si
 if ($Matches[1] -ne $certificate.sha1.Replace(':','')) { throw 'APK does not use the expected release signing identity.' }
 $badging = (& $aapt dump badging $apkFile | Out-String)
 if ($LASTEXITCODE -ne 0) { throw 'Could not inspect APK metadata.' }
-if (!$badging.Contains("name='com.ridesharepro.app'") -or !$badging.Contains("versionName='1.0.0'") -or !$badging.Contains("application-label:'RideShare Pro'")) { throw 'Unexpected application identity/version.' }
+if (!$badging.Contains("name='com.ridesharepro.app'") -or !$badging.Contains("versionName='1.0.1'") -or !$badging.Contains("application-label:'RideShare Pro'")) { throw 'Unexpected application identity/version.' }
 if ($badging.Contains('application-debuggable')) { throw 'APK is debuggable.' }
 $manifest = (& $aapt dump xmltree $apkFile AndroidManifest.xml | Out-String)
 if ($manifest -notmatch 'android:allowBackup[^\r\n]*0x0' -or $manifest -notmatch 'android:usesCleartextTraffic[^\r\n]*0x0') { throw 'Backup or HTTP protections missing.' }
@@ -96,7 +96,7 @@ try {
   }
 } finally { $zip.Dispose() }
 $report = [ordered]@{
-  package='com.ridesharepro.app'; version='1.0.0'; debuggable=$false; embeddedBundle=$true;
+  package='com.ridesharepro.app'; version='1.0.1'; debuggable=$false; embeddedBundle=$true;
   signatureVerified=$true; sha1=$certificate.sha1; permissions=$permissions;
   apkSha256=(Get-FileHash -LiteralPath $apkFile -Algorithm SHA256).Hash.ToLowerInvariant();
   bytes=(Get-Item -LiteralPath $apkFile).Length; privateCredentialFindings=0

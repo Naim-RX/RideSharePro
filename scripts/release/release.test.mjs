@@ -23,7 +23,8 @@ test('EAS builds enforce the same environment checks', () => {
 });
 test('release identity and native launch assets are configured', () => {
   const app = config(valid);
-  assert.equal(app.name, 'RideShare Pro'); assert.equal(app.version, '1.0.0');
+  assert.equal(app.name, 'RideShare Pro'); assert.equal(app.version, '1.0.1');
+  assert.equal(app.android.versionCode, 2);
   assert.equal(app.android.allowBackup, false);
   for (const name of ['icon.png', 'adaptive-foreground.png', 'splash-mark.png']) {
     const png = readFileSync(new URL(`../../mobile/assets/${name}`, import.meta.url));

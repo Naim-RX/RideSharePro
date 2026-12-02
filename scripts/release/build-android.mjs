@@ -29,8 +29,8 @@ const apk = resolve(mobile, 'android/app/build/outputs/apk/release/app-release.a
 if (!existsSync(apk)) throw new Error('Gradle did not produce the expected APK.');
 const artifacts = resolve(root, 'artifacts/android');
 mkdirSync(artifacts, { recursive: true });
-const destination = resolve(artifacts, 'RideSharePro-1.0.0-preview.apk');
+const destination = resolve(artifacts, 'RideSharePro-1.0.1-preview.apk');
 copyFileSync(apk, destination);
 const sha256 = createHash('sha256').update(readFileSync(destination)).digest('hex');
-writeFileSync(resolve(artifacts, 'release.json'), JSON.stringify({ ...report, apk: 'RideSharePro-1.0.0-preview.apk', apkSha256: sha256, abis: ['arm64-v8a', 'x86_64'] }, null, 2) + '\n');
-console.log('PASS: signed standalone APK generated at artifacts/android/RideSharePro-1.0.0-preview.apk');
+writeFileSync(resolve(artifacts, 'release.json'), JSON.stringify({ ...report, apk: 'RideSharePro-1.0.1-preview.apk', apkSha256: sha256, abis: ['arm64-v8a', 'x86_64'] }, null, 2) + '\n');
+console.log('PASS: signed standalone APK generated at artifacts/android/RideSharePro-1.0.1-preview.apk');

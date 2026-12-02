@@ -14,7 +14,7 @@ module.exports = {
   expo: {
     name: 'RideShare Pro',
     slug: 'rideshare-pro',
-    version: '1.0.0',
+    version: '1.0.1',
     icon: './assets/icon.png',
     orientation: 'portrait',
     userInterfaceStyle: 'light',
@@ -27,7 +27,7 @@ module.exports = {
     ],
     extra: { googleMapsAndroidConfigured: Boolean(process.env.GOOGLE_MAPS_ANDROID_API_KEY) },
     android: {
-      package: 'com.ridesharepro.app', versionCode: 1, allowBackup: false,
+      package: 'com.ridesharepro.app', versionCode: 2, allowBackup: false,
       adaptiveIcon: { foregroundImage: './assets/adaptive-foreground.png', backgroundColor: '#087F5B' },
       softwareKeyboardLayoutMode: 'resize',
       blockedPermissions: [
