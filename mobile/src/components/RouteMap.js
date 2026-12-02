@@ -16,3 +16,17 @@ export default function RouteMap({ pickup, destination, coordinates }) {
     </MapView>
   </View>;
 }
+
+export function LocationPreviewMap({ pickup, destination }) {
+  const map = useRef(null); const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (ready) map.current?.fitToCoordinates([pickup, destination], { edgePadding: { top: 52, right: 32, bottom: 52, left: 32 }, animated: true });
+  }, [ready, pickup, destination]);
+  return <View style={{ ...borders.default, height: 248, overflow: 'hidden' }}>
+    <MapView ref={map} provider={PROVIDER_GOOGLE} style={{ flex: 1 }} onMapReady={() => setReady(true)}
+      initialRegion={{ ...pickup, latitudeDelta: 0.05, longitudeDelta: 0.05 }} showsUserLocation={false} showsMyLocationButton={false} toolbarEnabled={false}>
+      <Marker coordinate={pickup} title="Pickup" pinColor={colors.primary} />
+      <Marker coordinate={destination} title="Destination" />
+    </MapView>
+  </View>;
+}

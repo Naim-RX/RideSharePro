@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { Keyboard, Platform, Text } from 'react-native';
+import { Keyboard, Platform, StyleSheet, Text, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useFocusEffect } from '@react-navigation/native';
 import Screen from '../../components/Screen';
@@ -11,8 +11,8 @@ import { bikerRideCard, createBikerService, subscribeBiker } from '../../service
 import { requestMap } from '../../services/mapsService';
 import { validateFare } from '../../services/rideService';
 import { decodePolyline } from '../../utils/polyline';
-import { colors, typography } from '../../theme';
-import {createAssignmentService} from '../../services/assignmentService';
+import { borders, colors, shadows, spacing, typography } from '../../theme';
+import { createAssignmentService } from '../../services/assignmentService';
 
 export default function BikerRideDetailsScreen({ route, navigation }) {
   const { session } = useAuth(); const rideId = route.params?.rideId;
@@ -23,16 +23,21 @@ export default function BikerRideDetailsScreen({ route, navigation }) {
   const version = useRef(0); const alive = useRef(false); const bidLock = useRef(false); const mapAbort = useRef(null);
   const load = useCallback(async () => {
     const current = ++version.current; setLoading(true); setError('');
-    try { const result = await createBikerService().detail(rideId); if (alive.current && current === version.current) { setRide(result); } }
-    catch (e) {
+    try {
+      const result = await createBikerService().detail(rideId);
+      if (alive.current && current === version.current) {
+        setRide(result);
+        if (!result.proposed_fare && result.expected_fare != null) setFare(value => value || Number(result.expected_fare).toFixed(2));
+      }
+    } catch (e) {
       try {
-        const assignment=await createAssignmentService().active();
-        if(assignment?.id===rideId && alive.current && current===version.current){navigation.replace('Assignment',{rideId});return;}
+        const assignment = await createAssignmentService().active();
+        if (assignment?.id === rideId && alive.current && current === version.current) { navigation.replace('Assignment', { rideId }); return; }
       } catch { /* Preserve the original safe availability error. */ }
       if (alive.current && current === version.current) { setRide(null); setEstimate(null); mapAbort.current?.abort(); setMapBusy(false); setError(e.message); }
     }
     finally { if (alive.current && current === version.current) setLoading(false); }
-  }, [rideId,navigation]);
+  }, [rideId, navigation]);
   useFocusEffect(useCallback(() => {
     alive.current = true; load();
     const stop = subscribeBiker(session.user.id, load, connected => { if (!connected) { version.current++; setRide(null); setEstimate(null); mapAbort.current?.abort(); setMapBusy(false); setLoading(false); setError('Live availability disconnected. Refresh before bidding.'); } });
@@ -55,25 +60,45 @@ export default function BikerRideDetailsScreen({ route, navigation }) {
     catch (e) { if (alive.current) setError(e.message); }
     finally { bidLock.current = false; if (alive.current) setBusy(false); }
   }
+  const mapsReady = Platform.OS === 'android' && Constants.expoConfig?.extra?.googleMapsAndroidConfigured;
+  const offerLocked = Boolean(ride?.bid_status && ride.bid_status !== 'pending');
   return <Screen>
-    <ScreenHeader title="Ride details" onBack={() => navigation.goBack()} />
+    <ScreenHeader title="Ride request" subtitle="Review the route and the customer’s expected fare before sending your offer." onBack={() => navigation.goBack()} />
     {loading ? <LoadingIndicator label="Checking this ride…" /> : null}{!ride ? <ErrorMessage message={error} onRetry={load} /> : null}
     {ride ? <>
       <RideCard ride={bikerRideCard(ride)} />
-      {ride.proposed_fare ? <Text style={styles.text}>Your current bid: BDT {Number(ride.proposed_fare).toFixed(2)} ({ride.bid_status})</Text> : null}
-      {Platform.OS === 'android' && Constants.expoConfig?.extra?.googleMapsAndroidConfigured ? <SecondaryButton title="Preview route" onPress={preview} loading={mapBusy} disabled={loading || busy || mapBusy} /> : <Text style={styles.text}>Map preview is not configured on this device.</Text>}
+      <View style={styles.expected}><Text style={styles.expectedLabel}>Customer’s expected fare</Text><Text style={styles.expectedFare}>BDT {Number(ride.expected_fare).toFixed(2)}</Text></View>
+      {ride.proposed_fare ? <View style={styles.currentOffer}><Text style={styles.offerLabel}>Your current offer</Text><Text style={styles.offerFare}>BDT {Number(ride.proposed_fare).toFixed(2)}</Text><Text style={styles.text}>{ride.bid_status}</Text></View> : null}
+      {mapsReady ? <SecondaryButton title="Preview route" onPress={preview} loading={mapBusy} disabled={loading || busy || mapBusy} /> : <Text style={styles.text}>Map preview is not configured on this device.</Text>}
       <ErrorMessage message={mapError} />
-      {estimate ? <><RouteSummary pickup={{ label: ride.pickup_label }} destination={{ label: ride.destination_label }} estimate={estimate} /><RouteMap pickup={estimate.pickup} destination={estimate.destination} coordinates={estimate.coordinates} /></> : null}
-      <TextField label="Proposed fare (BDT)" value={fare} onChangeText={value => { setFare(value); setFareError(''); }} keyboardType="decimal-pad" editable={!busy} maxLength={9} error={fareError} helperText="Enter your offer with up to two decimal places. The customer must select your bid before the ride is assigned." />
+      {estimate ? <><RouteMap pickup={estimate.pickup} destination={estimate.destination} coordinates={estimate.coordinates} /><RouteSummary pickup={{ label: ride.pickup_label }} destination={{ label: ride.destination_label }} estimate={estimate} /></> : null}
+      <View style={styles.offerCard}>
+        <Text style={styles.offerTitle}>Your fare offer</Text>
+        <Text style={styles.offerHint}>The customer will compare this amount with other offers before selecting a biker.</Text>
+        <TextField label="Proposed fare (BDT)" value={fare} onChangeText={value => { setFare(value); setFareError(''); }} keyboardType="decimal-pad" editable={!busy && !offerLocked} maxLength={9} error={fareError} helperText="Enter a positive amount with up to two decimal places." />
+      </View>
       <ErrorMessage message={error} onRetry={load} />
-      <PrimaryButton title="Submit Bid" onPress={() => {
+      <PrimaryButton title="Submit Offer" onPress={() => {
         Keyboard.dismiss();
         if (!validateFare(fare)) { void bid(); return; }
         setConfirming(true);
-      }} loading={busy} disabled={loading || !fare || (ride.bid_status && ride.bid_status !== 'pending')} />
+      }} loading={busy} disabled={loading || !fare || offerLocked} />
       <ConfirmDialog visible={confirming} title="Send this bid?" message={`Offer BDT ${Number(fare || 0).toFixed(2)} for this ride? This is a fare offer, not a confirmed booking.`} confirmLabel="Confirm bid" onConfirm={() => { setConfirming(false); void bid(); }} onCancel={() => setConfirming(false)} />
-      {notice ? <Text accessibilityRole="alert" style={styles.text}>{notice}</Text> : null}
+      {notice ? <Text accessibilityRole="alert" style={styles.notice}>{notice}</Text> : null}
     </> : null}
   </Screen>;
 }
-const styles = { text: { ...typography.body, color: colors.text } };
+
+const styles = StyleSheet.create({
+  text: { ...typography.body, color: colors.secondaryText },
+  notice: { ...typography.body, color: colors.success },
+  expected: { ...borders.default, ...shadows.card, gap: spacing.xxs, padding: spacing.sm, backgroundColor: colors.surface },
+  expectedLabel: { ...typography.label, color: colors.secondaryText },
+  expectedFare: { ...typography.heading, color: colors.primary },
+  offerCard: { ...borders.default, ...shadows.card, gap: spacing.xs, padding: spacing.sm, backgroundColor: colors.surface },
+  offerTitle: { ...typography.subheading, color: colors.text },
+  offerHint: { ...typography.caption, color: colors.secondaryText },
+  currentOffer: { ...borders.default, borderColor: colors.primary, gap: spacing.xxs, padding: spacing.sm, backgroundColor: colors.primarySoft },
+  offerLabel: { ...typography.label, color: colors.primary },
+  offerFare: { ...typography.heading, color: colors.text },
+});

@@ -10,3 +10,4 @@ export { default as ErrorMessage } from './ErrorMessage';
 export { default as RideCard } from './RideCard';
 export { default as BidCard } from './BidCard';
 export { default as ConfirmDialog } from './ConfirmDialog';
+export { default as ProfileHeader } from './ProfileHeader';

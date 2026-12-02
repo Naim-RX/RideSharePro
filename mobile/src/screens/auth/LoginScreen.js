@@ -30,10 +30,11 @@ export default function LoginScreen({ navigation }) {
   }
   return (
     <Screen>
-      <View style={styles.heading}>
-        <ScreenHeader title="RideShare Pro" subtitle="Welcome back. Log in to continue." />
+      <View style={styles.hero}>
+        <Text style={styles.eyebrow}>MOTORCYCLE RIDE SHARING</Text>
+        <ScreenHeader title="Welcome back" subtitle="Sign in to book or manage your next ride." />
       </View>
-      <View style={styles.form}>
+      <View style={styles.formCard}>
         <TextField
           ref={(ref) => { refs.current.email = ref; }}
           label="Email"
@@ -78,6 +79,7 @@ export default function LoginScreen({ navigation }) {
           <Text style={styles.linkText}>Register</Text>
         </Pressable>
       </View>
+      <SecondaryButton title="How RideShare Pro works" onPress={() => navigation.navigate('Onboarding')} disabled={form.submitting || resending} />
       <Text style={styles.note}>Use the email address registered with your account.</Text>
     </Screen>
   );

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Keyboard, Text } from 'react-native';
+import { Keyboard, StyleSheet, Text, View } from 'react-native';
 import Screen from '../../components/Screen';
 import { ConfirmDialog, ErrorMessage, PrimaryButton, ScreenHeader, TextField } from '../../components';
 import RouteSummary from '../../components/RouteSummary';
 import { useAuth } from '../../context/AuthContext';
 import { createRideService, validateDraft, validateFare } from '../../services/rideService';
-import { colors, typography } from '../../theme';
+import { borders, colors, shadows, spacing, typography } from '../../theme';
 
 export default function CustomerPostRideScreen({ navigation, route }) {
   const params = route.params || {}; const { pickup, destination, estimate, pending, requestKey } = params;
@@ -30,10 +30,9 @@ export default function CustomerPostRideScreen({ navigation, route }) {
     finally { lock.current = false; if (alive.current) setBusy(false); }
   }
   return <Screen>
-    <ScreenHeader title="Post ride" onBack={busy ? undefined : () => navigation.goBack()} />
-    <RouteSummary pickup={pickup || { label: pending?.pickupLabel || 'Pickup not selected' }} destination={destination || { label: pending?.destinationLabel || 'Destination not selected' }} estimate={estimate} />
-    <Text style={{ ...typography.caption, color: colors.secondaryText }}>Review your route and enter the fare you would like to offer.</Text>
-    <TextField label="Expected fare (BDT)" value={fare} onChangeText={value => { setFare(value); setInvalid(''); }} keyboardType="decimal-pad" editable={!busy && !attempted} error={invalid} maxLength={9} />
+    <ScreenHeader title="Request a ride" subtitle="Set the fare you expect to pay. Bikers will send their offers." onBack={busy ? undefined : () => navigation.goBack()} />
+    <View style={styles.card}><RouteSummary pickup={pickup || { label: pending?.pickupLabel || 'Pickup not selected' }} destination={destination || { label: pending?.destinationLabel || 'Destination not selected' }} estimate={estimate} /></View>
+    <View style={styles.fareCard}><Text style={styles.fareHeading}>Your expected fare</Text><Text style={styles.fareHint}>Enter a fair amount in BDT. You will compare biker offers before assigning anyone.</Text><TextField label="Expected fare (BDT)" value={fare} onChangeText={value => { setFare(value); setInvalid(''); }} keyboardType="decimal-pad" editable={!busy && !attempted} error={invalid} maxLength={9} /></View>
     <ErrorMessage message={error} />
     {attempted && !busy ? <Text style={{ ...typography.caption, color: colors.secondaryText }}>Retry uses the same ride details so a connection failure cannot create a duplicate.</Text> : null}
     <PrimaryButton title={attempted && !busy ? 'Retry Post Ride' : 'Post Ride'} loading={busy} onPress={() => {
@@ -44,3 +43,4 @@ export default function CustomerPostRideScreen({ navigation, route }) {
     <ConfirmDialog visible={confirming} title="Post this ride?" message={`Offer BDT ${Number(fare || 0).toFixed(2)} for this route? Bikers will be able to send you bids.`} confirmLabel="Confirm posting" onConfirm={() => { setConfirming(false); void post(); }} onCancel={() => setConfirming(false)} />
   </Screen>;
 }
+const styles = StyleSheet.create({ card: { ...borders.default, ...shadows.card, backgroundColor: colors.surface }, fareCard: { ...borders.default, ...shadows.card, gap: spacing.xs, padding: spacing.sm, backgroundColor: colors.surface }, fareHeading: { ...typography.subheading, color: colors.text }, fareHint: { ...typography.caption, color: colors.secondaryText } });

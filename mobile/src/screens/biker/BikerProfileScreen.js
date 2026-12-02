@@ -1,30 +1,51 @@
 import { useCallback, useRef, useState } from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Screen from '../../components/Screen';
-import { ErrorMessage, LoadingIndicator, PrimaryButton, ScreenHeader, TextField } from '../../components';
+import { ErrorMessage, LoadingIndicator, PrimaryButton, ProfileHeader, ScreenHeader, SecondaryButton, StatusBadge, TextField } from '../../components';
 import { useAuth } from '../../context/AuthContext';
 import { createBikerService } from '../../services/bikerService';
-import { colors, typography } from '../../theme';
+import { borders, colors, shadows, spacing, typography } from '../../theme';
 import ProfileDetails from '../../components/ProfileDetails';
-export default function BikerProfileScreen({navigation}) {
-  const auth = useAuth(); const [model,setModel] = useState(''); const [plate,setPlate] = useState(''); const [loading,setLoading] = useState(true); const [busy,setBusy] = useState(false); const [error,setError] = useState(''); const [notice,setNotice] = useState(''); const lock = useRef(false);
+
+export default function BikerProfileScreen({ navigation }) {
+  const auth = useAuth(); const [model, setModel] = useState(''); const [plate, setPlate] = useState(''); const [online, setOnline] = useState(false);
+  const [loading, setLoading] = useState(true); const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [notice, setNotice] = useState(''); const lock = useRef(false);
   useFocusEffect(useCallback(() => {
     let active = true; setLoading(true);
-    createBikerService().status(auth.session.user.id).then(data => { if (active) { setModel(data.motorcycle_model || ''); setPlate(data.plate_number || ''); } }).catch(e => { if (active) setError(e.message); }).finally(() => { if (active) setLoading(false); });
+    createBikerService().status(auth.session.user.id).then(data => { if (active) { setModel(data.motorcycle_model || ''); setPlate(data.plate_number || ''); setOnline(Boolean(data.is_online)); setError(''); } }).catch(e => { if (active) setError(e.message); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [auth.session.user.id]));
   async function save() {
     if (lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice('');
-    try { await createBikerService().motorcycle(model,plate); setNotice('Motorcycle details saved.'); }
-    catch(e) { setError(e.message); } finally { setBusy(false); lock.current = false; }
+    try { await createBikerService().motorcycle(model, plate); setNotice('Motorcycle details saved.'); }
+    catch (e) { setError(e.message); } finally { setBusy(false); lock.current = false; }
   }
-  return <Screen><ScreenHeader title="Biker profile" subtitle="Manage your profile and motorcycle." /><ProfileDetails navigation={navigation} />
-    {loading ? <LoadingIndicator label="Loading your motorcycle…" /> : null}<ErrorMessage message={error} />
-    <TextField label="Motorcycle model" value={model} onChangeText={setModel} editable={!busy && !loading} maxLength={80} />
-    <TextField label="Plate number" value={plate} onChangeText={setPlate} editable={!busy && !loading} autoCapitalize="characters" maxLength={40} />
-    <PrimaryButton title="Save motorcycle" onPress={save} loading={busy} disabled={loading} />
-    {notice ? <Text accessibilityRole="alert" style={styles.text}>{notice}</Text> : null}<PrimaryButton title="Logout" onPress={auth.logout} disabled={busy} />
+  return <Screen>
+    <ScreenHeader title="Biker profile" subtitle="Manage your account, motorcycle, and ride history." />
+    <ProfileHeader name={auth.profile?.full_name} eyebrow="Biker account" subtitle={auth.session.user.email} />
+    <View style={styles.card}>
+      <StatusBadge label={online ? 'Online' : 'Offline'} tone={online ? 'success' : 'neutral'} />
+      <ProfileDetails navigation={navigation} />
+    </View>
+    <View style={styles.card}>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>Motorcycle</Text>
+      <Text style={styles.hint}>Customers see this model on your fare offers. You must save a model and plate before going online.</Text>
+      {loading ? <LoadingIndicator label="Loading your motorcycle…" /> : null}
+      <TextField label="Motorcycle model" value={model} onChangeText={setModel} editable={!busy && !loading} maxLength={80} />
+      <TextField label="Plate number" value={plate} onChangeText={setPlate} editable={!busy && !loading} autoCapitalize="characters" maxLength={40} />
+      <PrimaryButton title="Save motorcycle" onPress={save} loading={busy} disabled={loading} />
+    </View>
+    <ErrorMessage message={error} />
+    {notice ? <Text accessibilityRole="alert" style={styles.notice}>{notice}</Text> : null}
+    <SecondaryButton title="Ride history" onPress={() => navigation.navigate('RideHistory')} />
+    <PrimaryButton title="Logout" onPress={auth.logout} disabled={busy} />
   </Screen>;
 }
-const styles = { text: { ...typography.body, color: colors.text } };
+
+const styles = StyleSheet.create({
+  card: { ...borders.default, ...shadows.card, gap: spacing.sm, padding: spacing.sm, backgroundColor: colors.surface },
+  sectionTitle: { ...typography.subheading, color: colors.text },
+  hint: { ...typography.caption, color: colors.secondaryText },
+  notice: { ...typography.body, color: colors.success },
+});

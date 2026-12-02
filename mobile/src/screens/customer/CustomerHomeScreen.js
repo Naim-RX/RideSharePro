@@ -4,15 +4,16 @@ import Constants from 'expo-constants';
 import { useFocusEffect } from '@react-navigation/native';
 import { randomUUID } from 'expo-crypto';
 import Screen from '../../components/Screen';
-import { EmptyState, ErrorMessage, LoadingIndicator, PrimaryButton, RideCard, ScreenHeader, SecondaryButton } from '../../components';
+import { EmptyState, ErrorMessage, LoadingIndicator, PrimaryButton, ProfileHeader, RideCard, SecondaryButton } from '../../components';
 import LocationField from '../../components/LocationField';
+import { LocationPreviewMap } from '../../components/RouteMap';
 import { useAuth } from '../../context/AuthContext';
 import { createRideService, rideCardData } from '../../services/rideService';
 import {subscribeBids} from '../../services/bidService';
-import { colors, spacing, typography } from '../../theme';
+import { borders, colors, shadows, spacing, typography } from '../../theme';
 
 export default function CustomerHomeScreen({ navigation }) {
-  const { session } = useAuth(); const userId = session.user.id;
+  const { session, profile } = useAuth(); const userId = session.user.id;
   const [pickup, setPickup] = useState(null); const [destination, setDestination] = useState(null);
   const [active, setActive] = useState([]); const [recent, setRecent] = useState([]); const [pending, setPending] = useState(null);
   const [loading, setLoading] = useState(true); const [error, setError] = useState(''); const [validation, setValidation] = useState('');
@@ -41,24 +42,29 @@ export default function CustomerHomeScreen({ navigation }) {
     navigation.navigate('CustomerRoutePreview', { pickup, destination, requestKey: randomUUID() });
   }
   return <Screen>
-    <ScreenHeader title="Book a ride" />
-    {active.length > 0 ? <Text style={styles.text}>You already have an active ride. Open it below to view bids or ride details.</Text> : null}
-    {active.length || pending ? null : Platform.OS !== 'android' || !Constants.expoConfig?.extra?.googleMapsAndroidConfigured ? <ErrorMessage message="Map preview is not configured on this device." /> : <>
-      <LocationField key={`pickup-${active[0]?.id || 'new'}`} label="Pickup" onChange={setPickup} disabled={loading || active.length > 0 || Boolean(pending) || Boolean(error)} />
-      <LocationField key={`destination-${active[0]?.id || 'new'}`} label="Destination" onChange={setDestination} disabled={loading || active.length > 0 || Boolean(pending) || Boolean(error)} />
-      <ErrorMessage message={validation} />
-      <PrimaryButton title="Continue" onPress={next} disabled={loading || !pickup || !destination || active.length > 0 || Boolean(pending) || Boolean(error)} />
-    </>}
+    <ProfileHeader name={profile?.full_name} eyebrow="RIDE WITH CONFIDENCE" subtitle="Where are you going today?" />
+    {active.length || pending ? null : <View style={styles.bookingPanel}>
+      <Text accessibilityRole="header" style={styles.bookingTitle}>Where are you going?</Text>
+      <Text style={styles.text}>Choose your route to preview the map, distance, and expected travel time.</Text>
+      {Platform.OS !== 'android' || !Constants.expoConfig?.extra?.googleMapsAndroidConfigured ? <ErrorMessage message="Map preview is not configured on this device." /> : <>
+        <LocationField key={`pickup-${active[0]?.id || 'new'}`} label="Pickup location" onChange={setPickup} disabled={loading || active.length > 0 || Boolean(pending) || Boolean(error)} />
+        <LocationField key={`destination-${active[0]?.id || 'new'}`} label="Destination" onChange={setDestination} disabled={loading || active.length > 0 || Boolean(pending) || Boolean(error)} />
+        {pickup && destination ? <LocationPreviewMap pickup={pickup} destination={destination} /> : null}
+        <ErrorMessage message={validation} />
+        <PrimaryButton title="Find a Ride" onPress={next} disabled={loading || !pickup || !destination || active.length > 0 || Boolean(pending) || Boolean(error)} />
+      </>}
+    </View>}
+    {active.length > 0 ? <View style={styles.activeNotice}><Text style={styles.text}>You already have an active ride. Open it below to compare offers or check its status.</Text></View> : null}
     {loading ? <LoadingIndicator label="Loading your rides…" /> : null}
     <ErrorMessage message={error} onRetry={load} />
     {pending ? <View style={styles.group}><Text style={styles.text}>A previous ride request still needs confirmation. Resume it before booking another ride.</Text><SecondaryButton title="Resume posting" onPress={() => navigation.navigate('CustomerPostRide', { pending })} /></View> : null}
-    <Text accessibilityRole="header" style={styles.heading}>Active ride</Text>
+    <Text accessibilityRole="header" style={styles.heading}>Your active ride</Text>
     {active.map(ride => <RideCard key={ride.id} ride={rideCardData(ride)} actionLabel={ride.status==='open'?'View bids':'View assignment'} onPress={()=>navigation.navigate(ride.status==='open'?'CustomerBids':'Assignment',{rideId:ride.id})} />)}
     {!loading && !error && !active.length ? <EmptyState title="No active ride" message="Choose pickup and destination to book your next ride." /> : null}
-    <Text accessibilityRole="header" style={styles.heading}>Recent rides</Text>
+    <Text accessibilityRole="header" style={styles.heading}>Recent destinations</Text>
     {recent.map(ride => <RideCard key={ride.id} ride={rideCardData(ride)} />)}
     {!loading && !error && !recent.length ? <EmptyState title="No recent rides" message="Completed and cancelled rides will appear here." /> : null}
     <SecondaryButton title="Refresh rides" onPress={load} disabled={loading} />
   </Screen>;
 }
-const styles = StyleSheet.create({ heading: { ...typography.subheading, color: colors.text }, text: { ...typography.body, color: colors.secondaryText }, group: { gap: spacing.sm } });
+const styles = StyleSheet.create({ heading: { ...typography.subheading, color: colors.text }, bookingTitle: { ...typography.heading, color: colors.text }, text: { ...typography.body, color: colors.secondaryText }, group: { gap: spacing.sm }, bookingPanel: { ...borders.default, ...shadows.card, gap: spacing.sm, padding: spacing.sm, backgroundColor: colors.surface }, activeNotice: { ...borders.default, borderColor: colors.primary, padding: spacing.sm, backgroundColor: colors.primarySoft } });

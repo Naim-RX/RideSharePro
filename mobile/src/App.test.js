@@ -4,15 +4,18 @@ import { getSupabase } from './services/supabase';
 import { makeAuthClient } from './test/authClient';
 
 jest.mock('./services/supabase', () => ({ getSupabase: jest.fn() }));
+jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: jest.fn(async () => '1'), setItem: jest.fn(async () => undefined) }));
 jest.mock('./services/assignmentService',()=>({createAssignmentService:()=>({active:async()=>null})}));
 jest.mock('./services/bikerService', () => ({ createBikerService: () => ({ status: async () => ({ is_online:false }), list: async () => [] }), subscribeBiker: () => () => {} }));
+jest.mock('./services/bidService', () => ({ createBidService: () => ({ mine: async () => [] }), subscribeBids: () => () => {} }));
+jest.mock('./services/lifecycleService', () => ({ createLifecycleService: () => ({ get: async () => null, transition: async () => null }), lifecycleAction: () => null }));
 
 test('restores signed-out state and navigates between login and registration', async () => {
   getSupabase.mockReturnValue(makeAuthClient());
   await render(<App />);
   expect(await screen.findByRole('button', { name: 'Login' })).toBeVisible();
   await fireEvent.press(screen.getByRole('link', { name: 'Register' }));
-  expect(screen.getByRole('header', { name: 'Create account' })).toBeVisible();
+  expect(screen.getByRole('header', { name: 'Create your account' })).toBeVisible();
   await fireEvent.press(screen.getByRole('button', { name: 'Back to login' }));
   expect(screen.getByRole('button', { name: 'Login' })).toBeVisible();
 });
@@ -24,7 +27,7 @@ test('database role selects Customer navigation even when metadata claims admini
   await fireEvent.changeText(screen.getByLabelText('Email'), 'test@example.com');
   await fireEvent.changeText(screen.getByLabelText('Password'), 'Secure123');
   await fireEvent.press(screen.getByRole('button', { name: 'Login' }));
-  expect(await screen.findByRole('header', { name: 'Book a ride' })).toBeVisible();
+  expect(await screen.findByRole('header', { name: 'Where are you going?' })).toBeVisible();
   await fireEvent.press(screen.getByText('Profile'));
   expect(await screen.findByRole('header', { name: 'Customer account' })).toBeVisible();
   await fireEvent.press(screen.getByRole('button', { name: 'Logout' }));

@@ -8,6 +8,7 @@ jest.mock('../../context/AuthContext',()=>({useAuth:()=>({session:{user:{id:'use
 jest.mock('@react-navigation/native',()=>({useFocusEffect:fn=>require('react').useEffect(fn,[fn])}));
 jest.mock('../../services/lifecycleService',()=>({...jest.requireActual('../../services/lifecycleService'),createLifecycleService:jest.fn()}));
 jest.mock('../../services/bidService',()=>({subscribeBids:jest.fn()}));
+jest.mock('../../services/assignmentService',()=>({createAssignmentService:jest.fn(()=>({active:async()=>null}))}));
 const record={id:'ride',status:'assigned',customer_name:'Customer',biker_name:'Biker',agreed_fare:150,pickup_label:'Gate',destination_label:'Library'};
 beforeEach(()=>{mockRole='customer';subscribeBids.mockImplementation(()=>()=>{});});
 test('customer cancellation requires confirmation, shows success and removes terminal actions',async()=>{

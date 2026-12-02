@@ -58,8 +58,8 @@ export default function RegistrationScreen({ navigation }) {
   }
   return (
     <Screen scrollRef={scrollRef}>
-      <ScreenHeader title="Create account" subtitle="Join as a customer or biker." backLabel="Back to login" onBack={form.submitting || resending ? undefined : () => navigation.goBack()} />
-      <View style={styles.form}>
+      <View style={styles.hero}><Text style={styles.eyebrow}>GET STARTED</Text><ScreenHeader title="Create your account" subtitle="Choose how you want to use RideShare Pro." backLabel="Back to login" onBack={form.submitting || resending ? undefined : () => navigation.goBack()} /></View>
+      <View style={styles.formCard}>
         <TextField
           ref={(ref) => { refs.current.fullName = ref; }}
           {...field('fullName')}

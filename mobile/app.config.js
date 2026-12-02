@@ -18,7 +18,7 @@ module.exports = {
     icon: './assets/icon.png',
     orientation: 'portrait',
     userInterfaceStyle: 'light',
-    backgroundColor: '#F4F6FA',
+    backgroundColor: '#F5F7F6',
     plugins: [
       ['react-native-maps', { androidGoogleMapsApiKey: process.env.GOOGLE_MAPS_ANDROID_API_KEY || '' }],
       ['expo-splash-screen', { backgroundColor: '#FFFFFF', image: './assets/splash-mark.png', imageWidth: 160 }],
@@ -28,7 +28,7 @@ module.exports = {
     extra: { googleMapsAndroidConfigured: Boolean(process.env.GOOGLE_MAPS_ANDROID_API_KEY) },
     android: {
       package: 'com.ridesharepro.app', versionCode: 1, allowBackup: false,
-      adaptiveIcon: { foregroundImage: './assets/adaptive-foreground.png', backgroundColor: '#173B67' },
+      adaptiveIcon: { foregroundImage: './assets/adaptive-foreground.png', backgroundColor: '#087F5B' },
       softwareKeyboardLayoutMode: 'resize',
       blockedPermissions: [
         'android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION',

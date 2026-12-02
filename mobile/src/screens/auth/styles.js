@@ -1,9 +1,11 @@
 import { StyleSheet } from 'react-native';
-import { colors, sizes, spacing, typography } from '../../theme';
+import { borders, colors, shadows, sizes, spacing, typography } from '../../theme';
 
 export default StyleSheet.create({
   form: { gap: spacing.sm },
-  heading: { paddingTop: spacing.md },
+  formCard: { ...borders.default, ...shadows.card, gap: spacing.sm, padding: spacing.sm, backgroundColor: colors.surface },
+  hero: { gap: spacing.xs, paddingTop: spacing.md },
+  eyebrow: { ...typography.caption, color: colors.primary, fontWeight: '700', letterSpacing: 0.8 },
   footer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
   footerText: { ...typography.body, color: colors.secondaryText },
   link: { minHeight: sizes.buttonHeight, justifyContent: 'center', paddingHorizontal: spacing.xs },

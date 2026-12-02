@@ -23,12 +23,12 @@ export default function CustomerRoutePreviewScreen({ navigation, route: screenRo
     load(); return () => controller.abort();
   }, [pickup, destination, attempt]);
   return <Screen>
-    <ScreenHeader title="Route preview" onBack={() => navigation.goBack()} />
+    <ScreenHeader title="Confirm your route" subtitle="Review the map and trip estimate before choosing your expected fare." onBack={() => navigation.goBack()} />
     {!pickup || !destination ? <ErrorMessage message="Choose pickup and destination from Home first." /> : <>
-      <RouteSummary pickup={pickup} destination={destination} estimate={estimate} />
       {!estimate && !error ? <LoadingIndicator label="Finding a road route…" /> : null}
       <ErrorMessage message={error} onRetry={() => { setError(''); setAttempt(value => value + 1); }} />
       {estimate ? <RouteMap pickup={pickup} destination={destination} coordinates={estimate.coordinates} /> : null}
+      <RouteSummary pickup={pickup} destination={destination} estimate={estimate} />
       <PrimaryButton title="Confirm Route" disabled={!estimate || Boolean(error)} onPress={() => {
         if (confirmed.current || !estimate) return; confirmed.current = true;
         navigation.replace('CustomerPostRide', { pickup, destination, estimate, requestKey });

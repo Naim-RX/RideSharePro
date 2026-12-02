@@ -25,5 +25,5 @@ const styles = StyleSheet.create({
   label: { ...typography.label, color: colors.secondaryText },
   body: { ...typography.body, color: colors.text },
   meta: { ...typography.caption, color: colors.secondaryText },
-  fare: { ...typography.subheading, color: colors.text },
+  fare: { ...typography.subheading, color: colors.primary },
 });

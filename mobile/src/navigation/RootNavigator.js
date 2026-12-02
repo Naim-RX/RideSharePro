@@ -14,7 +14,7 @@ import CustomerPostRideScreen from '../screens/customer/CustomerPostRideScreen';
 import BikerNavigator from './BikerNavigator';
 import BikerRideDetailsScreen from '../screens/biker/BikerRideDetailsScreen';
 import CustomerBidsScreen from '../screens/customer/CustomerBidsScreen';
-import BikerBidsScreen from '../screens/biker/BikerBidsScreen';
+import BikerHistoryScreen from '../screens/biker/BikerHistoryScreen';
 import AssignmentScreen from '../screens/account/AssignmentScreen';
 import EditProfileScreen from '../screens/account/EditProfileScreen';
 import ComplaintsScreen from '../screens/account/ComplaintsScreen';
@@ -54,7 +54,7 @@ export default function RootNavigator() {
           <Stack.Screen name="CustomerPostRide" component={CustomerPostRideScreen} />
           <Stack.Screen name="CustomerBids" component={CustomerBidsScreen} />
         </> : null}
-        {auth.profile.role === 'biker' ? <><Stack.Screen name="BikerRideDetails" component={BikerRideDetailsScreen} /><Stack.Screen name="BikerBids" component={BikerBidsScreen} /></> : null}
+        {auth.profile.role === 'biker' ? <><Stack.Screen name="BikerRideDetails" component={BikerRideDetailsScreen} /><Stack.Screen name="RideHistory" component={BikerHistoryScreen} /></> : null}
       </Stack.Navigator>
     </NavigationContainer>
   );
