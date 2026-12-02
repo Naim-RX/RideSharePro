@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import PrimaryButton from './PrimaryButton';
 import StatusBadge from './StatusBadge';
-import { borders, colors, spacing, typography } from '../theme';
+import { borders, colors, shadows, spacing, typography } from '../theme';
 
 export default function BidCard({ bid, onSelect, disabled = false, loading = false }) {
   return (
@@ -17,7 +17,7 @@ export default function BidCard({ bid, onSelect, disabled = false, loading = fal
 }
 
 const styles = StyleSheet.create({
-  card: { ...borders.default, padding: spacing.sm, gap: spacing.xs, backgroundColor: colors.surface },
+  card: { ...borders.default, ...shadows.card, padding: spacing.sm, gap: spacing.xs, backgroundColor: colors.surface },
   name: { ...typography.subheading, color: colors.text },
   meta: { ...typography.caption, color: colors.secondaryText },
   fare: { ...typography.subheading, color: colors.primary, marginVertical: spacing.xs },

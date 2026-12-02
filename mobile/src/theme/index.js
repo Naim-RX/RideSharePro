@@ -1,26 +1,27 @@
 export const colors = {
-  primary: '#173B67',
-  background: '#F4F6FA',
+  primary: '#087F5B',
+  primaryPressed: '#066A4C',
+  background: '#F5F7F6',
   surface: '#FFFFFF',
-  text: '#142238',
+  text: '#172B24',
   secondary: '#64748B',
-  // Text variants meet 4.5:1 on both the background and white surfaces.
-  secondaryText: '#5E6E84',
-  border: '#DCE2EB',
+  secondaryText: '#526B62',
+  border: '#DDE5E1',
   buttonText: '#FFFFFF',
   danger: '#DC2626',
-  dangerText: '#D32323',
-  success: '#15803D',
-  primarySoft: '#E3EDF9',
-  successSoft: '#ECF8F0',
-  dangerSoft: '#FFFFFF',
+  dangerText: '#B91C1C',
+  success: '#16A34A',
   warning: '#B45309',
-  warningSoft: '#FFF6E8',
-  overlay: 'rgba(20, 34, 56, 0.45)',
+  primarySoft: '#DDF5E9',
+  successSoft: '#DCFCE7',
+  warningSoft: '#FFF7ED',
+  dangerSoft: '#FEF2F2',
+  mutedSurface: '#EEF3F0',
+  overlay: 'rgba(23, 43, 36, 0.48)',
 };
 
-export const spacing = { xs: 8, sm: 16, md: 24, lg: 32, xl: 40 };
-export const radius = { sm: 8, md: 12 };
+export const spacing = { xxs: 4, xs: 8, sm: 16, md: 24, lg: 32, xl: 40 };
+export const radius = { sm: 8, md: 12, pill: 999 };
 export const sizes = { buttonHeight: 48, inputHeight: 52, screenPadding: 16, contentWidth: 480 };
 
 // No fontFamily override: Android and iOS use their system fonts.
@@ -35,7 +36,17 @@ export const typography = {
 };
 
 export const borders = {
-  default: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm },
-  focused: { borderColor: colors.primary },
+  default: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
+  focused: { borderColor: colors.primary, borderWidth: 2 },
   invalid: { borderColor: colors.danger },
+};
+
+export const shadows = {
+  card: {
+    shadowColor: '#172B24',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
+    elevation: 1,
+  },
 };

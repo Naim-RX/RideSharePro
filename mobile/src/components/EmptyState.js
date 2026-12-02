@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import SecondaryButton from './SecondaryButton';
-import { colors, spacing, typography } from '../theme';
+import { borders, colors, spacing, typography } from '../theme';
 
 export default function EmptyState({ title = 'Nothing here yet', message, actionLabel, onAction }) {
   return (
@@ -13,7 +13,7 @@ export default function EmptyState({ title = 'Nothing here yet', message, action
 }
 
 const styles = StyleSheet.create({
-  container: { gap: spacing.xs, paddingVertical: spacing.md },
+  container: { ...borders.default, borderStyle: 'dashed', gap: spacing.xs, padding: spacing.sm, backgroundColor: colors.surface },
   title: { ...typography.subheading, color: colors.text },
   message: { ...typography.body, color: colors.secondaryText },
 });

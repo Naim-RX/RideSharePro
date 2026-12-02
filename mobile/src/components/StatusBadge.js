@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { borders, colors, spacing, typography } from '../theme';
+import { borders, colors, radius, spacing, typography } from '../theme';
 
 const tones = {
   neutral: { backgroundColor: colors.background, color: colors.secondaryText },
@@ -17,6 +17,6 @@ export default function StatusBadge({ status = 'open', label, tone }) {
 }
 
 const styles = StyleSheet.create({
-  badge: { ...borders.default, alignSelf: 'flex-start', padding: spacing.xs },
+  badge: { ...borders.default, borderRadius: radius.pill, alignSelf: 'flex-start', paddingHorizontal: spacing.xs, paddingVertical: spacing.xxs },
   label: { ...typography.label },
 });

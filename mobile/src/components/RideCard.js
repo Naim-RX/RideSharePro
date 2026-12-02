@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import SecondaryButton from './SecondaryButton';
 import StatusBadge from './StatusBadge';
-import { borders, colors, spacing, typography } from '../theme';
+import { borders, colors, shadows, spacing, typography } from '../theme';
 
 // Presentation only. Labels are formatted by the caller; no ride operations run here.
 export default function RideCard({ ride, onPress, actionLabel = 'View ride', disabled = false }) {
@@ -20,7 +20,7 @@ export default function RideCard({ ride, onPress, actionLabel = 'View ride', dis
 }
 
 const styles = StyleSheet.create({
-  card: { ...borders.default, padding: spacing.sm, gap: spacing.sm, backgroundColor: colors.surface },
+  card: { ...borders.default, ...shadows.card, padding: spacing.sm, gap: spacing.sm, backgroundColor: colors.surface },
   location: { gap: spacing.xs },
   label: { ...typography.label, color: colors.secondaryText },
   body: { ...typography.body, color: colors.text },

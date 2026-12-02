@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   label: { ...typography.label, color: colors.text },
   field: { ...borders.default, minHeight: sizes.inputHeight, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center' },
   input: { ...typography.body, flex: 1, minWidth: 0, minHeight: sizes.inputHeight, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, color: colors.text },
-  disabled: { backgroundColor: colors.background },
+  disabled: { backgroundColor: colors.mutedSurface },
   multiline: { minHeight: 112, textAlignVertical: 'top' },
   error: { ...typography.caption, color: colors.dangerText },
   helper: { ...typography.caption, color: colors.secondaryText },

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import SecondaryButton from './SecondaryButton';
-import { colors, spacing, typography } from '../theme';
+import { borders, colors, spacing, typography } from '../theme';
 
 export default function ErrorMessage({ message, onRetry }) {
   if (!message) return null;
@@ -8,6 +8,6 @@ export default function ErrorMessage({ message, onRetry }) {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: spacing.xs },
+  container: { ...borders.default, borderColor: colors.danger, gap: spacing.xs, padding: spacing.sm, backgroundColor: colors.dangerSoft },
   text: { ...typography.body, color: colors.dangerText },
 });
